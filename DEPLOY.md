@@ -8,7 +8,7 @@
 - `/` перенаправляет на `/ni` (`redirects` в `next.config.ts`).
 - `src/app/(metronom)/` — корневой layout Метронома (маршруты `/metronom` — выбор профиля, `/login`, `/campaign-handoff` и т. д. через catch-all `[...slug]`), код — в `src/metronom/` (алиас `@m/*`).
 - `src/app/(ni)/ni/` — «Народные инвестиции» под префиксом `/ni`, свой корневой layout, Tailwind и шрифты. Стили зон не пересекаются: у каждой группы свой корневой layout и свой CSS.
-- `src/app/api/gigachat/` — API Метронома.
+- `src/app/api/llm/` — объяснения Метронома: локальная модель через `LLM_BASE_URL`/`LLM_MODEL` или шаблон ядра.
 - Передача сбора между зонами идёт через `localStorage` (`handoff:campaign-closed`) на одном origin.
 
 ## Проект на Vercel
@@ -19,10 +19,8 @@
 
 | Переменная | Значение |
 | --- | --- |
-| `NEXT_PUBLIC_LLM_MODE` | `auto` |
-| `GIGACHAT_AUTH_KEY` | только если нужны живые ответы GigaChat |
-| `GIGACHAT_SCOPE` | `GIGACHAT_API_PERS` |
-| `GIGACHAT_MODEL` | `GigaChat-3-Ultra` |
+| `NEXT_TELEMETRY_DISABLED` | `1` |
+| `LLM_BASE_URL`, `LLM_MODEL` | только для локальной OpenAI-совместимой модели (Ollama/vLLM); пусто — шаблонный режим |
 
 `NI_ORIGIN` и `METRONOM_ORIGIN` больше не нужны — их можно удалить. Отдельный проект Метронома (`metronom-final`) тоже не нужен.
 

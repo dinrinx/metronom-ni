@@ -12,7 +12,7 @@ import type {
 import { calculateSafeToSpend, calculateTotalCommitted } from "@m/domain/finance/calculate-safe-to-spend";
 import { createEnvelopes, createInitialState, DEMO_NOW } from "@m/lib/demo/fixtures";
 import { authorizeAction } from "@m/domain/policy/authorize-action";
-import { FALLBACK_EXPLANATIONS } from "@m/lib/demo/fallback-responses";
+import { buildTemplateExplanation } from "@m/lib/llm/template";
 import { INDUSTRY_PROFILES } from "@m/lib/industry/profiles";
 import { mergeBackerObligation, sumConfirmed } from "@m/lib/handoff/applyCampaignClosed";
 
@@ -34,7 +34,7 @@ export type DemoAction =
   | { type: "select_reserve_mode"; mode: ReserveMode }
   | { type: "save_reserve_format" }
   | { type: "confirm_transfer" }
-  | { type: "set_llm_explanation"; text: string; source: "fallback" | "live" }
+  | { type: "set_llm_explanation"; text: string; source: "template" | "llm" }
   | { type: "apply_campaign_handoff"; campaignTitle: string; obligations: Obligation[] }
   | { type: "show_toast"; message: string | null }
   | { type: "reset_demo" };
@@ -264,8 +264,14 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
             "Уточнена дата поставщика",
             `Вы подтвердили ${state.clarificationChoice}; план и конверты пересчитаны.`,
           ),
-          llmExplanation: FALLBACK_EXPLANATIONS[recalculated.industryProfileId],
-          llmExplanationSource: "fallback",
+          llmExplanation: buildTemplateExplanation({
+            industryProfileId: recalculated.industryProfileId,
+            safeToSpend: recalculated.safeToSpend,
+            committedTotal: recalculated.committedTotal,
+            currentAccountsTotal: recalculated.currentAccountsTotal,
+            clarificationDate: state.clarificationChoice,
+          }),
+          llmExplanationSource: "template",
         },
         "safe_to_spend",
       );

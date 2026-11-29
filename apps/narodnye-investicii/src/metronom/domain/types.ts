@@ -270,6 +270,6 @@ export type DemoState = {
   auditTrail: AuditEntry[];
   selectedEnvelopeId: string;
   llmExplanation: string | null;
-  llmExplanationSource: "fallback" | "live" | null;
+  llmExplanationSource: "template" | "llm" | null;
   featureToast: string | null;
 };

@@ -49,7 +49,6 @@ import {
 import type { ScenarioAction } from "@m/lib/demo/daily-cycle-scenarios";
 import { buildIndustryViewModel } from "@m/lib/industry/build-industry-view-model";
 import { CLARIFY_OPTIONS, PROCESSING_TASKS } from "@m/lib/demo/fixtures";
-import { FALLBACK_EXPLANATIONS } from "@m/lib/demo/fallback-responses";
 import { formatCompactRuDateTime, formatMoney, formatRuDate } from "@m/lib/formatting";
 import { INDUSTRY_PROFILES } from "@m/lib/industry/profiles";
 import { getPathForStep, getStepForPath } from "@m/lib/navigation/step-paths";
@@ -156,11 +155,11 @@ function useLiveExplanation(
   useEffect(() => {
     if (!state.clarificationApplied) return;
     if (step !== "safe_to_spend" && step !== "how_calculated") return;
-    if (state.providerMode === "mock" || state.llmExplanationSource === "live") return;
+    if (state.providerMode === "mock" || state.llmExplanationSource === "llm") return;
 
     let cancelled = false;
 
-    void fetch("/api/gigachat", {
+    void fetch("/api/llm", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -179,8 +178,8 @@ function useLiveExplanation(
       .then((payload: unknown) => {
         if (cancelled || typeof payload !== "object" || payload === null) return;
         const record = payload as { ok?: unknown; explanation?: unknown; source?: unknown };
-        if (record.ok === true && typeof record.explanation === "string" && record.source === "live") {
-          dispatch({ type: "set_llm_explanation", text: record.explanation, source: "live" });
+        if (record.ok === true && typeof record.explanation === "string" && record.source === "llm") {
+          dispatch({ type: "set_llm_explanation", text: record.explanation, source: "llm" });
         }
       })
       .catch(() => undefined);
@@ -1781,10 +1780,10 @@ function HowCalculatedScreen({ state, viewModel, goTo }: Pick<ScreenProps, "stat
       <div className="micro-card">
         <div className="row-between">
           <span className="muted">Объяснение</span>
-          <span className="status-chip gray">{state.llmExplanationSource === "live" ? "GigaChat" : "Fallback"}</span>
+          <span className="status-chip gray">{state.llmExplanationSource === "llm" ? "Локальная модель" : "Шаблон ядра"}</span>
         </div>
         <p className="card-copy">
-          {state.llmExplanation ?? FALLBACK_EXPLANATIONS[state.industryProfileId]}
+          {state.llmExplanation ?? "Объяснение появится после уточнения даты поставщика."}
         </p>
       </div>
 
