@@ -7,13 +7,15 @@ import { ActiveCampaignCard } from "@/components/campaign/ActiveCampaignCard";
 import { STATUS_VIEW, TODAY } from "@/lib/bizSnapshot";
 import { formatDate, formatRub } from "@/lib/format";
 import { buildPlanForecast } from "@m/domain/planning/plan-mode";
+import { CLARIFY_OPTIONS } from "@m/lib/demo/fixtures";
+import { INDUSTRY_PROFILES } from "@m/lib/industry/profiles";
 import { useBiz } from "@/state/useBiz";
 import { BizShell } from "../_components/BizShell";
 
 const LIVE = ["moderation", "active", "goal_reached", "paying_supplier", "paused"];
 
 export default function TodayPage() {
-  const { biz, snapshot, campaigns, profile } = useBiz();
+  const { biz, snapshot, campaigns, profile, store, tenantId } = useBiz();
   const live = campaigns.find((campaign) => LIVE.includes(campaign.state));
 
   if (biz.mode === "plan" && biz.plan) {
@@ -47,6 +49,13 @@ export default function TodayPage() {
   }
 
   const { state, nextRisk } = snapshot;
+
+  // «Нужно уточнение»: агент нашёл в договоре поставщика две даты — пользователь подтверждает одну, ядро пересчитывает.
+  function confirmSupplierDate(isoDate: string) {
+    if (store.industryProfileId !== tenantId) store.dispatch({ type: "change_profile", profileId: tenantId });
+    store.dispatch({ type: "pick_clarification_date", isoDate });
+    store.dispatch({ type: "apply_clarification" });
+  }
   const status = STATUS_VIEW[state.businessStatus];
   return (
     <BizShell tab="today">
@@ -58,7 +67,23 @@ export default function TodayPage() {
           </p>
           <p className="mt-1 text-card-title text-ink">{status.label}</p>
           {state.businessStatus === "needs_clarification" && (
-            <p className="mt-1 text-caption text-text-secondary">Агент не уверен в дате платежа поставщику — подтвердите её в Метрономе.</p>
+            <>
+              <p className="mt-1 text-caption text-text-secondary">
+                В договоре поставщика на {INDUSTRY_PROFILES[tenantId].invoiceSubject} две даты первого платежа. Какая действует?
+              </p>
+              <div className="mt-3 flex gap-2">
+                {CLARIFY_OPTIONS.map((option) => (
+                  <Button key={option} variant="secondary" onClick={() => confirmSupplierDate(option)}>
+                    {formatDate(option)}
+                  </Button>
+                ))}
+              </div>
+            </>
+          )}
+          {state.businessStatus === "ok" && state.clarificationChoice && (
+            <p className="mt-1 text-caption text-text-secondary">
+              Дата поставщика подтверждена: {formatDate(state.clarificationChoice)}. Деньги на неё защищены в конверте.
+            </p>
           )}
         </div>
         <Card>

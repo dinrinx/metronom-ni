@@ -10,7 +10,13 @@ test("CJM предпринимателя и бэкера: Хочу купить 
   await page.getByRole("button", { name: "Бизнес уже работает" }).click();
   await page.getByRole("button", { name: /Кофейня/ }).click();
   await expect(page).toHaveURL(/\/biz\/today$/);
-  await expect(page.getByTestId("day-status")).toContainText("Вопрос дня");
+  await expect(page.getByTestId("day-status")).toContainText("Нужно уточнение");
+  // «Вопрос дня»: подтверждение даты поставщика прямо на «Сегодня» — ядро пересчитывает Safe-to-Spend.
+  const stsBefore = await page.getByTestId("today-sts").textContent();
+  await page.getByTestId("day-status").getByRole("button", { name: /18 августа/ }).click();
+  await expect(page.getByTestId("day-status")).toContainText("Всё под контролем");
+  await expect(page.getByTestId("day-status")).toContainText("Дата поставщика подтверждена");
+  await expect(page.getByTestId("today-sts")).not.toHaveText(stsBefore ?? "");
   await expect(page.getByTestId("campaign-card").first()).toBeVisible();
 
   // Конверты сбора во вкладке «Деньги».
