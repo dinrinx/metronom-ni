@@ -1,5 +1,6 @@
 import type { ExplainPayload } from "@m/lib/llm/schemas";
 import { formatMoney, formatRuDate } from "@m/lib/formatting";
+import { STATUS_LABEL } from "@m/lib/llm/guards";
 
 const SOURCES_BY_PROFILE: Record<ExplainPayload["industryProfileId"], string> = {
   horeca: "аренду, фонд оплаты труда, налоги и обязательства перед бэкерами",
@@ -12,7 +13,8 @@ export function buildTemplateExplanation(payload: ExplainPayload): string {
   return (
     `Метроном учитывает ${SOURCES_BY_PROFILE[payload.industryProfileId]} и дату поставщика ${formatRuDate(payload.clarificationDate)}. ` +
     `Из ${formatMoney(payload.currentAccountsTotal)} на счетах ${formatMoney(payload.committedTotal)} уже связаны обязательствами, ` +
-    `поэтому реально свободны ${formatMoney(payload.safeToSpend)}. Резерв пополняется только из новых свободных поступлений.`
+    `поэтому реально свободны ${formatMoney(payload.safeToSpend)}. Резерв пополняется только из новых свободных поступлений. ` +
+    `Статус дня — «${STATUS_LABEL[payload.businessStatus]}».`
   );
 }
 

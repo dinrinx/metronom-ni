@@ -1,0 +1,8 @@
+; macOS sandbox-exec: запрет исходящих соединений, кроме localhost. Проверка офлайн-сборки и e2e:
+;   sandbox-exec -f scripts/offline.sb npm run build
+;   sandbox-exec -f scripts/offline.sb npx playwright test
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))

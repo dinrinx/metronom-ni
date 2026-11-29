@@ -96,3 +96,11 @@
 ## Фикс деплоя Vercel после 133dc8e3
 - Деплой упал после включения `output: "standalone"` и `postbuild` с `cp` в `.next/standalone`. Лог Vercel недоступен (нет CLI и доступа), локально чистая сборка из клона с `CI=1 VERCEL=1` проходит — причина не подтверждена.
 - Сделано: на Vercel standalone выключен (`VERCEL=1`), `postbuild` заменён на `scripts/copy-standalone-assets.mjs`, который пропускает копирование без `.next/standalone`. Для Docker/Node standalone остаётся. Проверено: сборка с `VERCEL=1` и без, lint, typecheck, vitest 32/32.
+
+## Шаг J: доказательства готовности к пилоту — готово
+- LLM: `lib/llm/guards.ts` — детектор ПДн (ИНН 10/12, счёт 20, карта 16, телефон +7) перед вызовом и в ответе, сверка статуса дня с ядром, запрет команд «переведи / смени реквизиты»; ошибка провайдера наружу — только код. 21 тест, `docs/LLM_GUARDS.md`.
+- Доступ: `domain/access/access.ts` — политика маршрутов по ролям, выборки «только свои» (`getTenantCampaign`, `getBackerVoucher` → FORBIDDEN), проекция витрины `toBackerCampaignView` без реквизитов, ИНН и чужих взносов (используется на витрине и в предпросмотре мастера). `tests/unit/access.test.ts`: роли, изоляция, QR (повтор, просрочка, старый скриншот, чужой бэкер), Policy Engine правила 4 и 6 с номером правила.
+- Логи: `tests/unit/no-sensitive-logs.test.ts` — нет `console.*` в src, нет проброса текста ошибки провайдера, нет облачных ключей.
+- Офлайн: `docker-compose.yml` — сеть `offline` (`internal: true`) + nginx `edge`, опциональная локальная модель с весами из `./models`. Сборка и весь e2e (19/19) проходят в `sandbox-exec` без внешней сети (`scripts/offline.sb`), `tests/e2e/offline.spec.ts` — 0 внешних запросов. Контейнеры не запускались: Docker-демон не запущен.
+- `docs/READINESS.md` — таблица готовности; восстановление из бэкапа — «не проверено», владелец — команда, до пилота.
+- Проверки: lint 0 ошибок, typecheck, vitest 64/64, e2e 19/19.

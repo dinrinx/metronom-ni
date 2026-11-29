@@ -1,5 +1,6 @@
 import type { ExplainPayload, ExplanationSource } from "@m/lib/llm/schemas";
 import { buildTemplateExplanation, numbersMatchCore } from "@m/lib/llm/template";
+import { containsActionCommand, detectPii, statusMatchesCore, STATUS_LABEL, type GuardFailure } from "@m/lib/llm/guards";
 
 const REQUEST_TIMEOUT_MS = 8_000;
 
@@ -39,32 +40,51 @@ async function chatCompletion(config: LlmConfig, prompt: string): Promise<string
   return content.trim();
 }
 
+export function buildPrompt(payload: ExplainPayload): string {
+  return (
+    `На счетах ${payload.currentAccountsTotal} рублей, связано обязательствами ${payload.committedTotal}, ` +
+    `реально свободно ${payload.safeToSpend}. Дата поставщика подтверждена пользователем: ${payload.clarificationDate}. ` +
+    `Статус дня: «${STATUS_LABEL[payload.businessStatus]}». ` +
+    "Коротко объясни, почему логический резерв безопаснее физического перевода на этом шаге."
+  );
+}
+
+/** Проверка ответа модели (SPEC 4.3): числа = ядро, статус = ядро, нет ПДн и нет команд двигать деньги. */
+export function checkModelOutput(text: string, payload: ExplainPayload): GuardFailure | null {
+  if (text.length < 20) return "TOO_SHORT";
+  if (detectPii(text).length > 0) return "PII_IN_OUTPUT";
+  if (containsActionCommand(text)) return "ACTION_COMMAND";
+  if (!statusMatchesCore(text, payload.businessStatus)) return "STATUS_MISMATCH";
+  if (!numbersMatchCore(text, payload)) return "NUMBERS_MISMATCH";
+  return null;
+}
+
+type Result = { explanation: string; source: ExplanationSource; errorCode: string | null };
+
+/** Вызов модели под защитой: ПДн в промпте → вызов блокируется; любой сбой проверки → шаблон ядра. */
+export async function callModelGuarded(config: LlmConfig, prompt: string, payload: ExplainPayload): Promise<Result> {
+  const template = buildTemplateExplanation(payload);
+  if (detectPii(prompt).length > 0) {
+    return { explanation: template, source: "template", errorCode: "PII_IN_PROMPT" };
+  }
+  try {
+    const text = await chatCompletion(config, prompt);
+    const failure = checkModelOutput(text, payload);
+    if (failure) return { explanation: template, source: "template", errorCode: failure };
+    return { explanation: text, source: "llm", errorCode: null };
+  } catch {
+    // Текст ошибки провайдера наружу не отдаём: в нём может быть адрес модели или фрагменты запроса.
+    return { explanation: template, source: "template", errorCode: "LLM_UNAVAILABLE" };
+  }
+}
+
 export async function explainDecision(
   payload: ExplainPayload,
   options: { mode?: "mock" | "live" | "auto"; config?: LlmConfig | null } = {},
-): Promise<{ explanation: string; source: ExplanationSource; errorCode: string | null }> {
-  const template = buildTemplateExplanation(payload);
+): Promise<Result> {
   const config = options.config === undefined ? readLlmConfig() : options.config;
   if (options.mode === "mock" || config === null) {
-    return { explanation: template, source: "template", errorCode: null };
+    return { explanation: buildTemplateExplanation(payload), source: "template", errorCode: null };
   }
-
-  const prompt =
-    `На счетах ${payload.currentAccountsTotal} рублей, связано обязательствами ${payload.committedTotal}, ` +
-    `реально свободно ${payload.safeToSpend}. Дата поставщика подтверждена пользователем: ${payload.clarificationDate}. ` +
-    "Коротко объясни, почему логический резерв безопаснее физического перевода на этом шаге.";
-
-  try {
-    const text = await chatCompletion(config, prompt);
-    if (text.length < 20 || !numbersMatchCore(text, payload)) {
-      return { explanation: template, source: "template", errorCode: "LLM_CHECK_FAILED" };
-    }
-    return { explanation: text, source: "llm", errorCode: null };
-  } catch (error) {
-    return {
-      explanation: template,
-      source: "template",
-      errorCode: error instanceof Error ? error.message : "LLM_UNAVAILABLE",
-    };
-  }
+  return callModelGuarded(config, buildPrompt(payload), payload);
 }

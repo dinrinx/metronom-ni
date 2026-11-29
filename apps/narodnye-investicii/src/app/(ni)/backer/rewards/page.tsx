@@ -8,6 +8,7 @@ import { CAMPAIGN_STATE_LABEL } from "@/lib/campaignView";
 import { formatDate } from "@/lib/format";
 import type { QrPayload, Voucher } from "@m/domain/collect/voucher";
 import { DEMO_BACKER_ID } from "@/state/appStore";
+import { backerVouchers } from "@m/domain/access/access";
 import { useBiz } from "@/state/useBiz";
 import { BackerShell } from "../_components/BackerShell";
 import { QrPattern } from "../_components/QrPattern";
@@ -112,7 +113,8 @@ function VoucherCard({ voucher }: { voucher: Voucher }) {
 /** Путь бэкера, шаг 4: «Мои награды» — статус сбора, уведомления банка, QR, отзыв, «Вернуть деньги». */
 export default function BackerRewardsPage() {
   const { collect } = useBiz();
-  const vouchers = Object.values(collect.vouchers).filter((voucher) => voucher.backerId === DEMO_BACKER_ID);
+  // Бэкер видит только свои ваучеры.
+  const vouchers = backerVouchers(collect, DEMO_BACKER_ID);
   const notifications = collect.notifications.filter((item) => item.backerId === DEMO_BACKER_ID).slice(-5).reverse();
   return (
     <BackerShell tab="rewards">

@@ -270,6 +270,7 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
             committedTotal: recalculated.committedTotal,
             currentAccountsTotal: recalculated.currentAccountsTotal,
             clarificationDate: state.clarificationChoice,
+            businessStatus: "ok",
           }),
           llmExplanationSource: "template",
         },

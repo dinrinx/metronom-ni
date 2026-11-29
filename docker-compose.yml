@@ -1,15 +1,42 @@
 # Запуск: docker compose up --build  →  http://localhost:3000
-# Приложение не ходит во внешнюю сеть. LLM по умолчанию в шаблонном режиме; для локальной модели
-# (Ollama/vLLM) задайте LLM_BASE_URL и LLM_MODEL, например через .env рядом с этим файлом.
+#
+# Сети (SPEC 4.6 п. 2):
+#   offline — internal: true, без выхода наружу. В ней приложение (и локальная модель, если включена).
+#   edge    — только для публикации порта на хост через nginx. Приложение в edge не подключено.
+# Сборке образа один раз нужен npm-реестр (или зеркало); дальше всё работает без интернета.
 services:
   app:
     build:
       context: ./apps/narodnye-investicii
     image: metronom-ni:local
-    ports:
-      - "3000:3000"
     environment:
       NEXT_TELEMETRY_DISABLED: "1"
+      # Пусто — шаблонный режим. С локальной моделью: LLM_BASE_URL=http://llm:11434/v1 и LLM_MODEL=<модель>.
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
+    networks: [offline]
     restart: unless-stopped
+
+  edge:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "3000:3000"
+    depends_on: [app]
+    networks: [offline, edge]
+    restart: unless-stopped
+
+  # Необязательно: локальная open-weights модель. Веса монтируются с диска, сеть — только offline.
+  # Включение: docker compose --profile llm up
+  llm:
+    image: ollama/ollama:0.5.7
+    profiles: [llm]
+    volumes:
+      - ./models:/root/.ollama
+    networks: [offline]
+
+networks:
+  offline:
+    internal: true
+  edge: {}

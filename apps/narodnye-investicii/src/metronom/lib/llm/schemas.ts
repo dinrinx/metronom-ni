@@ -10,6 +10,8 @@ export const explainRequestSchema = z.object({
     committedTotal: z.number().int().nonnegative(),
     currentAccountsTotal: z.number().int().nonnegative(),
     clarificationDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    // Статус дня из ядра: ответ модели обязан ему соответствовать.
+    businessStatus: z.enum(["ok", "risk", "needs_clarification"]).default("ok"),
   }),
 });
 

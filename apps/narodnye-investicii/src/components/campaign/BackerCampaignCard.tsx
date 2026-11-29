@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/Card";
-import { backersLabel, campaignProgress } from "@/lib/campaignView";
+import { backersLabel } from "@/lib/campaignView";
 import { formatDate, formatRub } from "@/lib/format";
-import type { Campaign } from "@m/domain/collect/types";
+import type { BackerCampaignView } from "@m/domain/access/access";
 import type { PromiseHistory } from "@m/domain/collect/promises";
 
 export const REFUND_TERMS =
@@ -17,11 +17,15 @@ export function BackerCampaignCard({
   seller,
   history,
 }: {
-  campaign: Pick<Campaign, "title" | "goalAmount" | "deadline" | "supplier" | "reward" | "stages" | "contributions">;
+  /** Только проекция для витрины: реквизитов, ИНН и взносов других бэкеров в ней нет. */
+  campaign: BackerCampaignView;
   seller: { name: string; legalName: string };
   history?: PromiseHistory;
 }) {
-  const { raised, backers, percent, barPercent } = campaignProgress(campaign as Campaign);
+  const raised = campaign.raised;
+  const backers = campaign.backersCount;
+  const percent = campaign.goalAmount > 0 ? Math.round((raised / campaign.goalAmount) * 100) : 0;
+  const barPercent = Math.min(100, percent);
   return (
     <div className="flex flex-col gap-3" data-testid="backer-card">
       <div>
@@ -49,7 +53,7 @@ export function BackerCampaignCard({
       </Card>
 
       <Card>
-        <p className="text-caption uppercase text-text-secondary">Смета · поставщик {campaign.supplier.name}</p>
+        <p className="text-caption uppercase text-text-secondary">Смета · поставщик {campaign.supplierName}</p>
         {campaign.stages.map((stage) => (
           <p key={stage.id} className="mt-1 flex justify-between text-body text-ink">
             <span>{stage.title}</span>

@@ -56,7 +56,7 @@ docker compose up --build    # из корня репозитория → http:/
 - **Во время работы** интернет не нужен. Шрифты лежат локально, телеметрия Next выключена (`NEXT_TELEMETRY_DISABLED=1`), внешних скриптов, CDN и аналитики нет. Облачных LLM-ключей нет.
 - **Сборке образа** один раз нужен npm-реестр (`npm ci`). В закрытом контуре соберите образ там, где есть зеркало реестра, и перенесите его: `docker save metronom-ni:local > metronom-ni.tar`, затем `docker load < metronom-ni.tar` и `docker compose up` без `--build`.
 - **Локальная модель (необязательно).** OpenAI-совместимый сервер Ollama или vLLM в контуре задаётся через `LLM_BASE_URL` и `LLM_MODEL` (см. `.env.example`). Если переменные не заданы или модель недоступна, объяснения строятся по шаблону из чисел ядра.
-- **Сеть `internal: true`** в compose пока не настроена. Статус — в [docs/STATUS.md](docs/STATUS.md).
+- **Сети compose.** Приложение (и локальная модель, `docker compose --profile llm up`, веса из `./models`) — только в сети `offline` с `internal: true`. Наружу публикуется лишь порт nginx (`deploy/nginx.conf`). Проверка без сети и готовность к пилоту — [docs/READINESS.md](docs/READINESS.md), защита LLM — [docs/LLM_GUARDS.md](docs/LLM_GUARDS.md).
 
 ## Демо-сценарии
 

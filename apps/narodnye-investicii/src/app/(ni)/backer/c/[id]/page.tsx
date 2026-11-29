@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { BackerCampaignCard } from "@/components/campaign/BackerCampaignCard";
+import { tenantCampaigns, toBackerCampaignView } from "@m/domain/access/access";
 import { formatRub } from "@/lib/format";
 import { sellerFor } from "@/lib/seller";
 import { buildPromiseHistory } from "@m/domain/collect/promises";
@@ -31,8 +32,7 @@ export default function BackerCampaignPage() {
     );
   }
 
-  const tenantCampaigns = Object.values(collect.campaigns).filter((c) => c.tenantId === campaign.tenantId);
-  const history = buildPromiseHistory(tenantCampaigns, Object.values(collect.vouchers), collect.reviews);
+  const history = buildPromiseHistory(tenantCampaigns(collect, campaign.tenantId), Object.values(collect.vouchers), collect.reviews);
   const amount = quantity * campaign.reward.unitPrice;
 
   function pay() {
@@ -52,7 +52,7 @@ export default function BackerCampaignPage() {
         {stage === "card" && (
           <>
             <Link href="/backer" className="mb-4 text-2xl leading-none text-ink" aria-label="Назад">‹</Link>
-            <BackerCampaignCard campaign={campaign} seller={sellerFor(campaign.tenantId)} history={history} />
+            <BackerCampaignCard campaign={toBackerCampaignView(campaign)} seller={sellerFor(campaign.tenantId)} history={history} />
             <div className="mt-6">
               {campaign.state === "active" ? (
                 <Button fullWidth onClick={() => setStage("amount")}>Поддержать</Button>

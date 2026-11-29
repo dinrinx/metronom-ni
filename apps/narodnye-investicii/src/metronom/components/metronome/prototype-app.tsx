@@ -171,6 +171,7 @@ function useLiveExplanation(
           committedTotal: state.committedTotal,
           currentAccountsTotal: state.currentAccountsTotal,
           clarificationDate: state.clarificationChoice ?? "2026-08-18",
+          businessStatus: state.businessStatus,
         },
       }),
     })
@@ -197,6 +198,7 @@ function useLiveExplanation(
     state.llmExplanationSource,
     state.providerMode,
     state.safeToSpend,
+    state.businessStatus,
     step,
   ]);
 }

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { BackerCampaignCard } from "@/components/campaign/BackerCampaignCard";
+import { toBackerCampaignView } from "@m/domain/access/access";
 import { TODAY } from "@/lib/bizSnapshot";
 import { formatRub } from "@/lib/format";
 import { sellerFor } from "@/lib/seller";
@@ -173,7 +174,7 @@ function WizardForm({ tenantId }: { tenantId: string }) {
           <>
             <p className="mt-1 text-caption font-semibold uppercase text-text-secondary">Так бэкер увидит сбор в ВТБ Онлайн</p>
             <div className="mt-3 rounded-lg border border-border-default p-4">
-              <BackerCampaignCard campaign={draft} seller={sellerFor(tenantId)} />
+              <BackerCampaignCard campaign={toBackerCampaignView(draft)} seller={sellerFor(tenantId)} />
             </div>
             {error && <p className="mt-4 text-caption text-danger">{error}</p>}
             <div className="mt-8">

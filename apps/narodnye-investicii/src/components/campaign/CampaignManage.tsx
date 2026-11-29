@@ -8,15 +8,18 @@ import { CAMPAIGN_STATE_LABEL, PAUSE_REASON_LABEL, backersLabel, campaignProgres
 import { formatRub } from "@/lib/format";
 import { useAppState } from "@/state/AppStateContext";
 import type { CampaignCommand } from "@m/domain/collect/campaign";
+import { getTenantCampaign } from "@m/domain/access/access";
 
 const PUBLISHED = ["active", "goal_reached", "paying_supplier"];
 
 /** Управление сбором автором: действия по состоянию автомата, решения Policy Engine, журнал. */
 export function CampaignManage({ id, backHref }: { id: string; backHref: string }) {
-  const { campaigns, collect, collectCommand, openInMetronom } = useAppState();
+  const { activeProfile, collect, collectCommand, openInMetronom } = useAppState();
   const [error, setError] = useState<string | null>(null);
 
-  const campaign = campaigns.find((c) => c.id === id);
+  // Только сборы своего бизнеса: чужой id → «не найден» (getTenantCampaign → FORBIDDEN).
+  const access = getTenantCampaign(collect, activeProfile.id, id);
+  const campaign = access.ok ? access.value : undefined;
 
   if (!campaign) {
     return (
