@@ -4,7 +4,8 @@ import type { NextConfig } from "next";
 // Оба живут в одном приложении, каждый со своим корневым layout.
 const nextConfig: NextConfig = {
   // Минимальный сервер для Docker и on-prem: .next/standalone/server.js без полного node_modules.
-  output: "standalone",
+  // На Vercel (VERCEL=1) не включаем: у платформы свой сборщик Next, standalone ему не нужен (подозрение на причину ошибки деплоя 133dc8e3).
+  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   outputFileTracingRoot: __dirname,
   // SPEC 2.7: сбор «Пересматриваю стратегию» скрыт, пока FEATURE_RECOVERY_CAMPAIGN не равен "true".
   env: { FEATURE_RECOVERY_CAMPAIGN: process.env.FEATURE_RECOVERY_CAMPAIGN ?? "false" },

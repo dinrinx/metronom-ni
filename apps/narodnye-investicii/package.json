@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "postbuild": "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/"
+    "postbuild": "node scripts/copy-standalone-assets.mjs"
   },
   "dependencies": {
     "next": "16.3.0",

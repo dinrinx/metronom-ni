@@ -34,6 +34,7 @@ PORT=3000 HOSTNAME=0.0.0.0 npm start
 
 - Root Directory: `apps/narodnye-investicii`; Framework: Next.js; Install: `npm ci`; Build: `npm run build`.
 - Переменные — из таблицы выше. `NI_ORIGIN` и `METRONOM_ORIGIN` больше не нужны.
+- На Vercel (`VERCEL=1`) `output: "standalone"` не включается: платформа собирает Next своим сборщиком; `postbuild` в этом случае ничего не копирует.
 
 ## Проверка после деплоя
 

@@ -92,3 +92,7 @@
 - `README.md` в корне: что это, устройство, запуск локально и в Docker без интернета, демо-сценарии, заглушки, вне скоупа. `docs/STATUS.md` — таблица «Готово / В работе / На пилот» по SPEC 2, 4, 4.6, 5.
 - Production: `output: "standalone"`, `postbuild` копирует `public` и `.next/static`, `npm start` → `node .next/standalone/server.js`. Dockerfile многоэтапный (рабочий слой — только standalone, не root), `docker-compose.yml` в корне, корневые скрипты `build/start/test/test:e2e`. `DEPLOY.md` обновлён (Docker / Node / Vercel, проверка после деплоя).
 - Проверки: build ок, smoke-тест production-сервера (маршруты, `/ni/crisis` 404, `/api/llm` — шаблон, нет внешних URL, шрифт локальный), lint 0 ошибок, typecheck, vitest 32/32, e2e 18/18. Docker-образ не собирался — Docker-демон на машине не запущен.
+
+## Фикс деплоя Vercel после 133dc8e3
+- Деплой упал после включения `output: "standalone"` и `postbuild` с `cp` в `.next/standalone`. Лог Vercel недоступен (нет CLI и доступа), локально чистая сборка из клона с `CI=1 VERCEL=1` проходит — причина не подтверждена.
+- Сделано: на Vercel standalone выключен (`VERCEL=1`), `postbuild` заменён на `scripts/copy-standalone-assets.mjs`, который пропускает копирование без `.next/standalone`. Для Docker/Node standalone остаётся. Проверено: сборка с `VERCEL=1` и без, lint, typecheck, vitest 32/32.
