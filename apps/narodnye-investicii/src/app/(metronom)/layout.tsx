@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { golosText } from "@/fonts/golos";
+import { ConceptBadge } from "@/components/ConceptBadge";
 
 export const metadata: Metadata = {
   title: "Метроном",
@@ -22,7 +23,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" className={golosText.variable}>
-      <body>{children}</body>
+      <body>
+        <ConceptBadge />
+        {children}
+      </body>
     </html>
   );
 }

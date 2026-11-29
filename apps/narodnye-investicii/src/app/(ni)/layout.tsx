@@ -3,10 +3,11 @@ import "./globals.css";
 import { PhoneFrame } from "@/components/ui/PhoneFrame";
 import { AppStateProvider } from "@/state/AppStateContext";
 import { golosText } from "@/fonts/golos";
+import { ConceptBadge } from "@/components/ConceptBadge";
 
 export const metadata: Metadata = {
   title: "Контур доверия",
-  description: "Экосистема народных инвестиций для предпринимателей",
+  description: "Экосистема «Народного предзаказа» для предпринимателей",
 };
 
 export default function RootLayout({
@@ -17,6 +18,7 @@ export default function RootLayout({
   return (
     <html lang="ru" className={`${golosText.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-ink font-sans">
+        <ConceptBadge />
         <AppStateProvider>
           <PhoneFrame>{children}</PhoneFrame>
         </AppStateProvider>

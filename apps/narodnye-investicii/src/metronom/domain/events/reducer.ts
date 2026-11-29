@@ -103,7 +103,7 @@ function separateReserveAction(state: DemoState): ProposedAction {
     id: "action_reserve_transfer",
     type: "draft_transfer",
     title: "Подготовить перевод страхового запаса",
-    rationale: "Физически отделить 18 000 ₽ на накопительный счёт банка после отдельного подтверждения.",
+    rationale: "Физически отделить 18 000 ₽ на накопительный счёт ВТБ после отдельного подтверждения.",
     requiresConfirmation: true,
     reserveMode: "separate_account",
     transferAmount: 18_000,
@@ -169,15 +169,15 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
       };
     }
     case "connect_source":
-      if (action.sourceId === "alfa_account") {
-        const nextConnected = !(state.connectedSources.alfa_account && state.connectedSources.alfa_acquiring && state.connectedSources.alfa_sbp);
+      if (action.sourceId === "vtb_account") {
+        const nextConnected = !(state.connectedSources.vtb_account && state.connectedSources.vtb_acquiring && state.connectedSources.vtb_sbp);
         return {
           ...state,
           connectedSources: {
             ...state.connectedSources,
-            alfa_account: nextConnected,
-            alfa_acquiring: nextConnected,
-            alfa_sbp: nextConnected,
+            vtb_account: nextConnected,
+            vtb_acquiring: nextConnected,
+            vtb_sbp: nextConnected,
           },
         };
       }

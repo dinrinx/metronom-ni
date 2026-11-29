@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// «Народные инвестиции» (/ni) открываются первыми, Метроном — по переходу из НИ (/campaign-handoff) или напрямую на /metronom.
+// «Народный предзаказ» (/ni) открываются первыми, Метроном — по переходу из НИ (/campaign-handoff) или напрямую на /metronom.
 // Оба живут в одном приложении, каждый со своим корневым layout.
 const nextConfig: NextConfig = {
   // В dev двойной запуск эффектов в StrictMode затирает сохранённое состояние НИ (AppStateProvider); на проде его нет.

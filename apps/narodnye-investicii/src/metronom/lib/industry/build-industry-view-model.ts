@@ -86,15 +86,15 @@ export function buildIndustryViewModel(state: DemoState) {
 
   const sourceCards: SourceCardViewModel[] = [
     {
-      id: "alfa_account",
-      title: "Счёт, эквайринг и СБП банка",
+      id: "vtb_account",
+      title: "Счёт, эквайринг и СБП ВТБ",
       sub: "Подключено автоматически",
-      connected: state.connectedSources.alfa_account && state.connectedSources.alfa_acquiring && state.connectedSources.alfa_sbp,
+      connected: state.connectedSources.vtb_account && state.connectedSources.vtb_acquiring && state.connectedSources.vtb_sbp,
     },
     {
       id: "multibank",
-      title: "Другой банк / Мультибанк",
-      sub: "Покажет остатки в других банках",
+      title: "Счета в других банках",
+      sub: "Открытые API ЦБ или выписка 1С / CSV",
       connected: state.connectedSources.multibank,
     },
     {

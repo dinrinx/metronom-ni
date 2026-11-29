@@ -74,7 +74,7 @@ export function CampaignHandoffScreen({
     return (
       <div className="screen-body">
         <h1 className="screen-title compact">Нет данных о закрытом сборе</h1>
-        <p className="screen-copy">Закройте сбор в «Народных инвестициях», и он появится здесь.</p>
+        <p className="screen-copy">Закройте сбор в «Народном предзаказе», и он появится здесь.</p>
         <div className="push-bottom stack gap-sm">
           {/* /ni — другая зона, next/link туда не ведёт */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

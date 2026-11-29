@@ -28,3 +28,10 @@
 - Шрифт Golos Text локально для обеих зон: `src/fonts/golos.ts` (`next/font/local`). `NEXT_TELEMETRY_DISABLED=1` в `.env.example`, `Dockerfile`, скриптах `dev/build/start`.
 - Проверки: typecheck, build, vitest (20, в т.ч. `tests/unit/llm-adapter.test.ts`), e2e 8/8 (`responsive` нестабилен, прошёл при повторе).
 - Не сделано (бэклог): ПДн-детектор перед вызовом, сверка статуса дня, режим «без ИИ» в настройках UI, `ml/finetune`, `ml/eval`, `docker compose` с `internal: true`.
+
+## Шаг B: переход на ВТБ (SPEC 3.1, 3.3) — готово
+- Тексты по таблице 3.1: «банк»-заглушки этапа 0 → ВТБ Бизнес / Счёт, эквайринг, СБП, овердрафт ВТБ; касса → «Касса партнёра (iiko, r_keeper, YCLIENTS)»; Мультибанк → «Счета в других банках» (Открытые API ЦБ / выписка 1С, CSV); «Народные инвестиции» → «Народный предзаказ»; «вложить/вложиться» → закупка.
+- Идентификаторы: `alfa_*` → `vtb_*`, `alfaAccount/alfaAcquiring` → `vtb*`, `invest_*` → `purchase_*` (маршруты `/cycle/purchase*`), `investSubject/investmentPurpose` → `purchase*`.
+- Плашка «Концепт-прототип · Академия финтеха · синтетические данные» — `src/components/ConceptBadge.tsx`, в обоих корневых layout. Логотип ВТБ не добавлен.
+- `grep -rniE "альф|alfa|инвест" src` — пусто; typecheck, build, vitest 20/20, e2e 8/8. Нестабильный ввод логина в e2e (гонка гидрации) починен ретраем в `tests/e2e/helpers.ts`.
+- Не сделано: текст «для клиентов ВТБ» в шапке (3.3); имя папки `apps/narodnye-investicii` и пакета `kontur-doveria` не менял (на них завязан деплой).

@@ -67,7 +67,7 @@ export function ResultScreen({ result, onNext }: { result: SandboxResult; onNext
         <Card inverse>
           <p className="text-caption uppercase text-white/70">Рекомендуем на первый сбор</p>
           <p className="mt-1 text-[26px] font-bold">{formatRub(result.recommendedAmount)}</p>
-          <p className="mt-1 text-caption text-white/70">Через Народные инвестиции</p>
+          <p className="mt-1 text-caption text-white/70">Через «Народный предзаказ»</p>
         </Card>
       </div>
 

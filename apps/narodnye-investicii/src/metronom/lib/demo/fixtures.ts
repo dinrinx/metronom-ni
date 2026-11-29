@@ -199,9 +199,9 @@ function source(id: string, type: SourceRef["type"], title: string): SourceRef {
 }
 
 const commonSources = {
-  alfaAccount: source("src_alfa_account", "bank_operation", "Счёт банка"),
-  alfaAcquiring: source("src_alfa_acquiring", "bank_operation", "Эквайринг банка"),
-  niCampaign: source("src_campaign", "crowdfunding", "Кампания «Народные инвестиции»"),
+  vtbAccount: source("src_vtb_account", "bank_operation", "Счёт ВТБ"),
+  vtbAcquiring: source("src_vtb_acquiring", "bank_operation", "Эквайринг ВТБ"),
+  niCampaign: source("src_campaign", "crowdfunding", "Кампания «Народный предзаказ»"),
   lease: source("src_lease", "contract", "Договор аренды №7-А от 12 марта"),
   payroll: source("src_payroll", "payroll", "Зарплатный реестр"),
   tax: source("src_tax", "tax", "Налоговый календарь"),
@@ -211,9 +211,9 @@ const commonSources = {
 
 export function createInitialConnectedSources(): ConnectedSourceState {
   return {
-    alfa_account: true,
-    alfa_acquiring: true,
-    alfa_sbp: true,
+    vtb_account: true,
+    vtb_acquiring: true,
+    vtb_sbp: true,
     multibank: false,
     documents: false,
     industry_ops: false,
@@ -278,7 +278,7 @@ export function createCashEvents(profileId: IndustryProfileId = "horeca"): CashE
       amount: fixture.currentAccountsTotal,
       kind: "actual",
       label: "Текущий ликвидный остаток",
-      source: commonSources.alfaAccount,
+      source: commonSources.vtbAccount,
     },
     {
       id: "daily_sales_13",
@@ -286,7 +286,7 @@ export function createCashEvents(profileId: IndustryProfileId = "horeca"): CashE
       amount: 32_000,
       kind: "forecast",
       label: "Поступления по эквайрингу",
-      source: commonSources.alfaAcquiring,
+      source: commonSources.vtbAcquiring,
     },
     {
       id: "daily_sales_16",
@@ -294,7 +294,7 @@ export function createCashEvents(profileId: IndustryProfileId = "horeca"): CashE
       amount: 24_000,
       kind: "forecast",
       label: "Поступления по СБП и эквайрингу",
-      source: commonSources.alfaAcquiring,
+      source: commonSources.vtbAcquiring,
     },
     {
       id: "daily_sales_21",
@@ -302,7 +302,7 @@ export function createCashEvents(profileId: IndustryProfileId = "horeca"): CashE
       amount: 18_000,
       kind: "forecast",
       label: "Поступления по продажам",
-      source: commonSources.alfaAcquiring,
+      source: commonSources.vtbAcquiring,
     },
     {
       id: "daily_sales_26",
@@ -310,7 +310,7 @@ export function createCashEvents(profileId: IndustryProfileId = "horeca"): CashE
       amount: 26_000,
       kind: "forecast",
       label: "Поступления по продажам",
-      source: commonSources.alfaAcquiring,
+      source: commonSources.vtbAcquiring,
     },
     {
       id: "daily_sales_01",
@@ -318,7 +318,7 @@ export function createCashEvents(profileId: IndustryProfileId = "horeca"): CashE
       amount: 30_000,
       kind: "forecast",
       label: "Поступления по продажам",
-      source: commonSources.alfaAcquiring,
+      source: commonSources.vtbAcquiring,
     },
     {
       id: "daily_sales_05",
@@ -326,7 +326,7 @@ export function createCashEvents(profileId: IndustryProfileId = "horeca"): CashE
       amount: 22_000,
       kind: "forecast",
       label: "Поступления по продажам",
-      source: commonSources.alfaAcquiring,
+      source: commonSources.vtbAcquiring,
     },
   ];
 }

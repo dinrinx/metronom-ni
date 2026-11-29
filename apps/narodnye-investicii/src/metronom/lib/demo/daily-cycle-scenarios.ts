@@ -15,9 +15,9 @@ export type DailyCycleScenarioStep =
   | "backers_progress"
   | "backers_done"
   | "backers_growth"
-  | "invest_prompt"
-  | "invest_variants"
-  | "invest_plan"
+  | "purchase_prompt"
+  | "purchase_variants"
+  | "purchase_plan"
   | "fundraise_intro"
   | "fundraise_recommend"
   | "fundraise_compare";
@@ -139,8 +139,8 @@ export const DAILY_CYCLE_ENTRY_CARDS: ScenarioEntryCard[] = [
     tone: "green",
   },
   {
-    step: "invest_prompt",
-    title: "Разрешение вложиться",
+    step: "purchase_prompt",
+    title: "Проверка закупки",
     sub: "Посчитать безопасную закупку до реальной траты",
     tone: "amber",
   },
@@ -211,7 +211,7 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
       },
       {
         id: "overdraft",
-        name: "Подключить овердрафт банка",
+        name: "Подключить овердрафт ВТБ",
         meta: "Доступен, лимит 150 000 ₽ · платный · добавит долговую нагрузку при решаемой ситуации",
         tag: "Менее выгоден сейчас",
       },
@@ -238,7 +238,7 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
     ladder: [
       { index: "1", name: "Операционное действие", meta: "Перенос или сокращение поставки — покрывает 42 000 ₽" },
       { index: "2", name: "Фонд стабильности", meta: "Страховой запас 18 000 ₽ — выплаты напрямую поставщику и арендодателю" },
-      { index: "3", name: "Овердрафт банка", meta: "Закроет разрыв, но создаёт стоимость при падающем потоке" },
+      { index: "3", name: "Овердрафт ВТБ", meta: "Закроет разрыв, но создаёт стоимость при падающем потоке" },
       { index: "4", name: "Пересмотреть стратегию", meta: "Честный повторный сбор у существующих бэкеров — с сохранением истории", accent: true },
     ],
     cta: { label: "Посмотреть, что можно сделать", action: { type: "step", step: "fundraise_intro" } },
@@ -321,7 +321,7 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
   },
   backers_progress: {
     title: "Выполнение обещаний",
-    sub: "Фиксируется через кассу банка — вручную отмечать не нужно.",
+    sub: "Фиксируется через кассу партнёра (iiko, r_keeper, YCLIENTS) — вручную отмечать не нужно.",
     stat: {
       value: "119 из 120",
       sub: "Товарные наборы выданы бэкерам",
@@ -360,21 +360,21 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
     },
     cta: { label: "На главный", action: { type: "step", step: "safe_to_spend" } },
   },
-  invest_prompt: {
+  purchase_prompt: {
     title: "Готовый вопрос",
     sub: "Не чат-ввод, а подготовленный триггер на основе ваших данных.",
     actionCard: {
-      title: "Можно ли вложить 96 000 ₽ в закупку ингредиентов?",
+      title: "Можно ли потратить 96 000 ₽ на закупку ингредиентов?",
       sub: "Посчитаю списания, остаток свободных и риск по спросу за две недели.",
     },
     rows: [
       { label: "Действительно свободно", value: "112 000 ₽" },
       { label: "Ближайшее обязательство", value: "20 августа", sub: "аренда и зарплаты — 150 000 ₽" },
     ],
-    cta: { label: "Посчитать", action: { type: "step", step: "invest_variants" } },
+    cta: { label: "Посчитать", action: { type: "step", step: "purchase_variants" } },
   },
-  invest_variants: {
-    title: "Вложить 96 000 ₽ сейчас рискованно",
+  purchase_variants: {
+    title: "Закупать на 96 000 ₽ сейчас рискованно",
     sub: "Спрос за две недели −12%, остатка ингредиентов хватит на 6 дней.",
     badge: { label: "Есть риск", tone: "amber" },
     compare: [
@@ -382,9 +382,9 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
       { id: "smart_buy", name: "Закупить на 68 000 ₽", meta: "Ближайшие списания 4 000 ₽ · свободно останется 49 000 ₽ · сезонное меню запускается", tag: "Рекомендую", featured: true },
       { id: "delay_buy", name: "Отложить на 5 дней", meta: "Больше данных по спросу · риск изменения закупочной цены", tag: "Возможен" },
     ],
-    cta: { label: "Подготовить заказ на 68 000 ₽", action: { type: "step", step: "invest_plan" } },
+    cta: { label: "Подготовить заказ на 68 000 ₽", action: { type: "step", step: "purchase_plan" } },
   },
-  invest_plan: {
+  purchase_plan: {
     title: "План подготовлен",
     sub: "Черновик готов — подтверждаете вы.",
     stat: {
@@ -424,8 +424,8 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
     },
     compare: [
       { id: "self_funding", name: "Свои средства + отложенный запуск", meta: "Нет долга и новых обещаний · запуск позже на 3 недели", tag: "Рекомендую", featured: true },
-      { id: "alfa_credit", name: "Овердрафт или кредит банка", meta: "Быстро · платно · растёт долговая нагрузка при растущем потоке", tag: "Возможен" },
-      { id: "new_fundraise", name: "Новый сбор через «Народные инвестиции»", meta: "Без долга · но второй параллельный контур обещаний на 2 месяца", tag: "Возможен" },
+      { id: "vtb_credit", name: "Овердрафт или кредит ВТБ", meta: "Быстро · платно · растёт долговая нагрузка при растущем потоке", tag: "Возможен" },
+      { id: "new_fundraise", name: "Новый сбор через «Народный предзаказ»", meta: "Без долга · но второй параллельный контур обещаний на 2 месяца", tag: "Возможен" },
     ],
     cta: { label: "Посмотреть детали", action: { type: "step", step: "fundraise_compare" } },
     secondary: {
@@ -468,7 +468,7 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
     },
     rows: [
       { label: "Основание оценки", value: "Прошлая кампания", sub: "120 наград, себестоимость и фактические сроки исполнения" },
-      { label: "Сверено со статистикой", value: "Похожие сборы", sub: "сборы того же размера и отрасли в «Народных инвестициях»" },
+      { label: "Сверено со статистикой", value: "Похожие сборы", sub: "сборы того же размера и отрасли в «Народном предзаказе»" },
     ],
     cta: { label: "Вернуться к рекомендации", action: { type: "step", step: "fundraise_recommend" } },
   },

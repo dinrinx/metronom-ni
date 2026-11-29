@@ -264,7 +264,7 @@ function LoginScreen({ state, goTo, dispatchRouteAction }: Pick<ScreenProps, "st
           <h1 className="screen-title compact">Привет, {profile.ownerName}</h1>
           <p className="screen-copy">{profile.businessLabel}</p>
         </div>
-        <p className="screen-copy centered narrow">Введи логин и пароль от бизнес-кабинета банка, чтобы открыть Метроном.</p>
+        <p className="screen-copy centered narrow">Введи логин и пароль от ВТБ Бизнес, чтобы открыть Метроном.</p>
       </div>
 
       <div className="stack gap-sm">
@@ -345,7 +345,7 @@ function HomeEntryScreen({
       <section className="home-balance">
         <div className="row-between">
           <span className="muted">На всех счетах</span>
-          <span className="pill-muted">Мультибанк</span>
+          <span className="pill-muted">Счета в других банках</span>
         </div>
         <div className="hero-amount">{formatMoney(state.currentAccountsTotal)}</div>
         <button className="teaser-lock" onClick={() => goTo("intro")} type="button">
@@ -380,7 +380,7 @@ function HomeEntryScreen({
 
       <section className="fact-card fact-card-campaign">
         <div className="row-between fact-card-head">
-          <span className="fact-card-kicker">Народные инвестиции</span>
+          <span className="fact-card-kicker">Народный предзаказ</span>
           <span className="status-chip green campaign-chip">Кампания завершена</span>
         </div>
         <strong className="fact-card-title">{profile.campaignTitle}</strong>
@@ -451,11 +451,11 @@ function IntroScreen({ goTo, viewModel }: Pick<ScreenProps, "goTo" | "viewModel"
       </div>
 
       <h1 className="screen-title">AI-агент соберёт сводку</h1>
-      <p className="screen-copy">Часть данных уже у меня из «Народных инвестиций», и осталось подключить счета и документы для {profile.businessLabel.toLowerCase()}.</p>
+      <p className="screen-copy">Часть данных уже у меня из «Народного предзаказа», и осталось подключить счета и документы для {profile.businessLabel.toLowerCase()}.</p>
 
       <div className="stack gap-sm">
         <div className="fact-list-card intro-fact-card">
-          <div className="eyebrow muted">Из «Народных инвестиций»</div>
+          <div className="eyebrow muted">Из «Народного предзаказа»</div>
           {campaignRows.map(([label, value], index) => (
             <div className="fact-list-row" key={label}>
               <IntroLoadingCheck done={readyCount > index} />
@@ -492,7 +492,7 @@ function IntroScreen({ goTo, viewModel }: Pick<ScreenProps, "goTo" | "viewModel"
 }
 
 function SourceIcon({ id }: { id: ConnectedSourceId }) {
-  if (id === "alfa_account" || id === "multibank") return <BankIcon />;
+  if (id === "vtb_account" || id === "multibank") return <BankIcon />;
   if (id === "industry_ops") return <CashboxIcon />;
   return <FolderIcon />;
 }
@@ -534,7 +534,7 @@ function SourcesScreen({
 
       <div className="screen-footer-note">
         <InfoIcon />
-        <span>Счёт, эквайринг и СБП банка подключаются автоматически. Остальное включается по одному действию.</span>
+        <span>Счёт, эквайринг и СБП ВТБ подключаются автоматически. Остальное включается по одному действию.</span>
       </div>
 
       <div className="push-bottom">
@@ -640,7 +640,7 @@ type ScenarioCompareOutcome = {
 };
 
 function getScenarioCompareOutcome(step: DailyCycleScenarioStep, compareId: string | null) {
-  if (step === "invest_variants") {
+  if (step === "purchase_variants") {
     switch (compareId) {
       case "full_buy":
         return {
@@ -655,7 +655,7 @@ function getScenarioCompareOutcome(step: DailyCycleScenarioStep, compareId: stri
       case "smart_buy":
       default:
         return {
-          cta: { label: "Подготовить заказ на 68 000 ₽", action: { type: "step" as const, step: "invest_plan" } },
+          cta: { label: "Подготовить заказ на 68 000 ₽", action: { type: "step" as const, step: "purchase_plan" } },
           warning: null,
         } satisfies ScenarioCompareOutcome;
     }
@@ -675,7 +675,7 @@ function getScenarioCompareOutcome(step: DailyCycleScenarioStep, compareId: stri
         } satisfies ScenarioCompareOutcome;
       case "overdraft":
         return {
-          cta: { label: "Подключить овердрафт банка", action: { type: "toast" as const, message: "Овердрафт доступен, но добавит платную долговую нагрузку уже в августе 2026 года при решаемой операционной ситуации." } },
+          cta: { label: "Подключить овердрафт ВТБ", action: { type: "toast" as const, message: "Овердрафт доступен, но добавит платную долговую нагрузку уже в августе 2026 года при решаемой операционной ситуации." } },
           warning: "Овердрафт закроет разрыв, но добавит проценты и конкуренцию за деньги с арендой и ФОТ.",
         } satisfies ScenarioCompareOutcome;
       case "delay_supply":
@@ -1294,7 +1294,7 @@ function ProcessingScreen({ state, dispatchRouteAction }: Pick<ScreenProps, "sta
 
       <div className="stack gap-sm wide">
         <div className="processing-group">
-          <div className="processing-group-title">Уже подтянул из «Народных инвестиций»</div>
+          <div className="processing-group-title">Уже подтянул из «Народного предзаказа»</div>
           {importedTasks.map((task, index) => {
             const done = index < completedImported;
             return (
@@ -1623,7 +1623,7 @@ function SafeToSpendScreen({
           <div className="hero-math-row grouped">
             <span>− Связано обязательствами</span>
             <strong>{formatMoney(state.committedTotal)}</strong>
-            <small>из них кампания «Народные инвестиции» — {formatMoney(state.campaignCommittedSlice)}</small>
+            <small>из них кампания «Народный предзаказ» — {formatMoney(state.campaignCommittedSlice)}</small>
           </div>
         </section>
 
@@ -1978,7 +1978,7 @@ function ReserveFormatScreen({
             <span className={`radio-dot ${selectedMode === "separate_account" ? "radio-dot-active" : ""}`} />
             <strong>Хранить отдельно</strong>
           </span>
-          <span className="muted left-pad">Подготовлю перевод 18 000 ₽ на накопительный счёт банка.</span>
+          <span className="muted left-pad">Подготовлю перевод 18 000 ₽ на накопительный счёт ВТБ.</span>
         </button>
       </div>
 
@@ -2014,7 +2014,7 @@ function TransferConfirmScreen({ state, dispatchRouteAction, goBack }: Pick<Scre
           <span className="transfer-arrow">→</span>
           <span className="right-align">
             <small>Куда</small>
-            <strong>Накопительный счёт банка</strong>
+            <strong>Накопительный счёт ВТБ</strong>
           </span>
         </div>
       </div>

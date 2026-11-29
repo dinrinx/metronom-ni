@@ -48,7 +48,7 @@ test("closing a campaign in НИ reserves backer rewards on the Metronom home sc
   await expect(page).toHaveURL(/\/safe-to-spend$/);
   await expect(page.locator(".free-amount")).toHaveText(formatMoney(expectedSafe));
   await expect(page.getByTestId("live-envelopes-stack")).toContainText(formatMoney(expectedBackers));
-  await expect(page.getByText(`из них кампания «Народные инвестиции» — ${formatMoney(expectedBackers)}`)).toBeVisible();
+  await expect(page.getByText(`из них кампания «Народный предзаказ» — ${formatMoney(expectedBackers)}`)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("handoff:campaign-closed"))).toBeNull();
 });
 

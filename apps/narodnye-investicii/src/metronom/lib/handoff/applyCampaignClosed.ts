@@ -26,7 +26,7 @@ export function applyCampaignClosed(event: CampaignClosed): Obligation[] {
         {
           id: `src_campaign_${event.campaignId}`,
           type: "crowdfunding",
-          title: "Кампания «Народные инвестиции»",
+          title: "Кампания «Народный предзаказ»",
           capturedAt: event.closedAt,
         },
       ],

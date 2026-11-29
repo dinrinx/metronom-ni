@@ -20,9 +20,9 @@ export type SourceType =
   | "user_confirmation";
 
 export type ConnectedSourceId =
-  | "alfa_account"
-  | "alfa_acquiring"
-  | "alfa_sbp"
+  | "vtb_account"
+  | "vtb_acquiring"
+  | "vtb_sbp"
   | "multibank"
   | "documents"
   | "industry_ops";
@@ -58,9 +58,9 @@ export type DemoStepId =
   | "backers_progress"
   | "backers_done"
   | "backers_growth"
-  | "invest_prompt"
-  | "invest_variants"
-  | "invest_plan"
+  | "purchase_prompt"
+  | "purchase_variants"
+  | "purchase_plan"
   | "fundraise_intro"
   | "fundraise_recommend"
   | "fundraise_compare"
@@ -211,7 +211,7 @@ export type IndustryProfile = {
   operationalSignalLabel: string;
   sourceLabels: string[];
   inventoryLabel: string;
-  investmentPurpose: string;
+  purchasePurpose: string;
   demandDropLabel: string;
   preparedActionLabel: string;
   rewardLabel: string;
@@ -229,7 +229,7 @@ export type IndustryProfile = {
   rentEnvelope: string;
   riskCause: string;
   rewardFulfilled: string;
-  investSubject: string;
+  purchaseSubject: string;
   invoiceSubject: string;
   fact: string;
   forecast: string;

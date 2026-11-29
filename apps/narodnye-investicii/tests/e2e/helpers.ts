@@ -23,10 +23,13 @@ export async function reachSafeToSpend(page: Page, profileLabel: keyof typeof pr
   const loginInput = page.getByTestId("login-input");
   const passwordInput = page.getByTestId("password-input");
   const loginSubmit = page.getByTestId("login-submit").getByRole("button");
-  await loginInput.fill(credentials.demoLogin);
-  await expect(loginInput).toHaveValue(credentials.demoLogin);
-  await passwordInput.fill(credentials.demoPassword);
-  await expect(passwordInput).toHaveValue(credentials.demoPassword);
+  // До гидрации React сбрасывает введённое значение — повторяем ввод, пока оно не сохранится.
+  await expect(async () => {
+    await loginInput.fill(credentials.demoLogin);
+    await expect(loginInput).toHaveValue(credentials.demoLogin, { timeout: 500 });
+    await passwordInput.fill(credentials.demoPassword);
+    await expect(passwordInput).toHaveValue(credentials.demoPassword, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await expect(loginSubmit).toBeEnabled();
   await loginSubmit.click();
   await page.getByTestId("open-metronome").click();
