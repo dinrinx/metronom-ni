@@ -7,7 +7,7 @@ import { golosText } from "@/fonts/golos";
 import { ConceptBadge } from "@/components/ConceptBadge";
 
 export const metadata: Metadata = {
-  title: "Контур доверия",
+  title: "Метроном — для клиентов ВТБ",
   description: "Экосистема «Народного предзаказа» для предпринимателей",
 };
 

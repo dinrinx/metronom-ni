@@ -14,8 +14,9 @@ import { QrPattern } from "../_components/QrPattern";
 
 const VOUCHER_LABEL: Record<Voucher["state"], string> = { issued: "Ждёт выдачи", redeemed: "Получена", refunded: "Деньги возвращены" };
 
-function secondsLeft(expiresAt: string, now: number) {
-  return Math.max(0, Math.round((Date.parse(expiresAt) - now) / 1000));
+function secondsLeft(shownAt: number, now: number) {
+  const ttl = 5 * 60;
+  return Math.max(0, Math.min(ttl, Math.round(ttl - (now - shownAt) / 1000)));
 }
 
 function VoucherCard({ voucher }: { voucher: Voucher }) {
@@ -23,6 +24,7 @@ function VoucherCard({ voucher }: { voucher: Voucher }) {
   const campaign = collect.campaigns[voucher.campaignId];
   const [qr, setQr] = useState<QrPayload | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [shownAt, setShownAt] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [review, setReview] = useState("");
   const hasReview = collect.reviews.some((item) => item.voucherId === voucher.id);
@@ -34,7 +36,7 @@ function VoucherCard({ voucher }: { voucher: Voucher }) {
     return () => clearInterval(timer);
   }, [qr]);
 
-  const left = qr ? secondsLeft(qr.expiresAt, now) : 0;
+  const left = qr ? secondsLeft(shownAt, now) : 0;
 
   return (
     <Card>
@@ -72,8 +74,10 @@ function VoucherCard({ voucher }: { voucher: Voucher }) {
                 const result = store.backerShowQr(voucher.id);
                 if (typeof result === "string") setMessage(result);
                 else {
+                  const shown = Date.now();
                   setQr(result);
-                  setNow(Date.now());
+                  setShownAt(shown);
+                  setNow(shown);
                 }
               }}
             >

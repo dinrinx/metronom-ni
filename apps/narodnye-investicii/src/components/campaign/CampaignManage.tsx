@@ -34,12 +34,30 @@ export function CampaignManage({ id, backHref }: { id: string; backHref: string 
   const { raised, backers, percent, barPercent } = campaignProgress(campaign);
   const audit = collect.audit.filter((event) => event.entity === "campaign" && event.entityId === campaign.id).slice(-6).reverse();
   const decisions = collect.policyDecisions.filter((decision) => decision.campaignId === campaign.id).slice(-3).reverse();
+  const refunds = collect.refunds.filter((item) => campaign.contributions.some((c) => c.id === item.contributionId));
   const notified = new Set(collect.notifications.filter((n) => n.campaignId === campaign.id).map((n) => n.backerId)).size;
   const published = PUBLISHED.includes(campaign.state);
   const canOpenInMetronom = raised > 0 && (published || campaign.state === "fulfilled");
 
   function run(command: CampaignCommand) {
     setError(collectCommand(campaign!.id, command));
+  }
+
+  // Демо-управление: синтетические бэкеры покупают награды, пока сбор не дойдёт до цели.
+  function fillToGoal() {
+    const left = Math.max(0, campaign!.goalAmount - raised);
+    const count = Math.ceil(left / campaign!.reward.unitPrice);
+    const batch = `${campaign!.id}:fill:${campaign!.contributions.length}`;
+    for (let index = 0; index < count; index += 1) {
+      const error = collectCommand(campaign!.id, {
+        type: "contribute",
+        contributionId: `${batch}:${index}`,
+        backerId: `backer_fill_${String(index + 1).padStart(3, "0")}`,
+        amount: campaign!.reward.unitPrice,
+      });
+      if (error) return setError(error);
+    }
+    setError(null);
   }
 
   function openMetronom() {
@@ -83,6 +101,15 @@ export function CampaignManage({ id, backHref }: { id: string; backHref: string 
               {backers} бэкеров · награда «{campaign.reward.title}» за {formatRub(campaign.reward.unitPrice)}
             </p>
           </Card>
+
+          {(campaign.state === "refunding" || campaign.state === "refunded") && (
+            <div className="mt-4 rounded-lg bg-surface p-3" role="status" data-testid="refund-summary">
+              <p className="text-caption font-semibold text-ink">
+                Возвращено {formatRub(refunds.reduce((sum, item) => sum + item.amount, 0))} — {new Set(refunds.map((item) => item.backerId)).size} бэкерам
+              </p>
+              <p className="mt-1 text-caption text-text-secondary">Возврат автоматический, каждому бэкеру ушло уведомление.</p>
+            </div>
+          )}
 
           {campaign.state === "paused" && (
             <div className="mt-4 rounded-lg bg-surface p-3" role="alert">
@@ -136,6 +163,9 @@ export function CampaignManage({ id, backHref }: { id: string; backHref: string 
                   }
                 >
                   Демо: бэкер поддержал на {formatRub(campaign.reward.unitPrice)}
+                </Button>
+                <Button fullWidth variant="secondary" onClick={fillToGoal}>
+                  Демо: бэкеры добрали до цели
                 </Button>
                 <Button fullWidth variant="secondary" onClick={() => run({ type: "deadline_reached" })}>
                   Демо: наступил дедлайн

@@ -54,7 +54,7 @@ test("CJM предпринимателя и бэкера: Хочу купить 
   // 5. Витрина бэкера: строго по 2.6 — без Safe-to-Spend и показателей Метронома.
   await page.getByRole("link", { name: "Как бэкеры видят сбор в ВТБ Онлайн" }).click();
   const card = page.getByTestId("backer-card");
-  await expect(card).toContainText("Закупка у «ООО «Кофе-Техника»»");
+  await expect(card).toContainText("Закупка: ООО «Кофе-Техника»");
   await expect(card).toContainText("История обещаний");
   await expect(card).not.toContainText("Safe-to-Spend");
   await expect(card).not.toContainText("40702810");

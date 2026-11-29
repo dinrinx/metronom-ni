@@ -6,7 +6,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { DemoState, IndustryProfileId } from "@m/domain/types";
 import { demoReducer, recalculateState, type DemoAction } from "@m/domain/events/reducer";
-import { createInitialState } from "@m/lib/demo/fixtures";
+import { createInitialState, DEMO_NOW } from "@m/lib/demo/fixtures";
 import {
   addReview,
   applyCampaignCommand,
@@ -49,6 +49,8 @@ type AppData = DemoState & {
 export type AppStore = AppData & {
   dispatch: (action: DemoAction) => void;
   resetDemoForProfile: (profileId: IndustryProfileId) => void;
+  /** Переключатель демо-сценариев: весь стор — к сиду, бизнес в режиме «Ритм». */
+  resetDemoScenario: (profileId: IndustryProfileId) => void;
   niDispatch: (action: NiAction) => void;
   /** Команда автомату сбора; при взносах ядро пересчитывает конверты «Награды бэкерам» и «Налог со сбора». */
   collectCommand: (campaignId: string, command: CampaignCommand, meta?: { commandId: string; at: string }) => string | null;
@@ -87,8 +89,13 @@ export function syncTenantIntoCore<T extends DemoState>(core: T, collect: Collec
   return { ...merged, ...recalculateState(merged, "Взносы сбора: конверты пересчитаны") };
 }
 
+/** Демо-часы: календарная дата демо (DEMO_NOW) + реальное время суток — журнал и сроки наград согласованы с сидом. */
+export function demoNow(): string {
+  return `${DEMO_NOW.slice(0, 10)}T${new Date().toISOString().slice(11)}`;
+}
+
 function newCommandMeta() {
-  return { commandId: crypto.randomUUID(), at: new Date().toISOString() };
+  return { commandId: crypto.randomUUID(), at: demoNow() };
 }
 
 export const useAppStore = create<AppStore>()(
@@ -96,6 +103,12 @@ export const useAppStore = create<AppStore>()(
     (set, get) => ({
       ...initialData(),
       dispatch: (action) => set((state) => demoReducer(state, action)),
+      resetDemoScenario: (profileId) =>
+        set({
+          ...initialData(profileId),
+          ni: niReducer(initialAppState, { type: "SWITCH_PROFILE", id: profileId }),
+          biz: { mode: "rhythm", plan: null },
+        }),
       resetDemoForProfile: (profileId) =>
         set((state) => ({ ...createInitialState(profileId), ni: state.ni, collect: state.collect, pendingHandoff: state.pendingHandoff })),
       niDispatch: (action) => set((state) => ({ ni: niReducer(state.ni, action) })),

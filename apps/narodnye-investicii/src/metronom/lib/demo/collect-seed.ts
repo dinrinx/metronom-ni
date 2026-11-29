@@ -90,10 +90,12 @@ const SEEDS: SeedSpec[] = [
 
 function seedOne(state: CollectState, spec: SeedSpec): CollectState {
   let n = 0;
+  // Сбор стартует за 25 дней до дедлайна, но не позже 1 августа (демо-«сегодня» — 11 августа); шаг — 30 минут.
+  const start = Math.min(Date.parse(`${spec.deadline}T09:00:00.000Z`) - 25 * 86_400_000, Date.parse("2026-08-01T09:00:00.000Z"));
+  const at = (step: number) => new Date(start + step * 30 * 60_000).toISOString();
   const meta = () => {
     n += 1;
-    const minute = String(n % 60).padStart(2, "0");
-    return { commandId: `seed:${spec.id}:${n}`, at: `2026-08-0${1 + (n % 9)}T10:${minute}:00.000Z` };
+    return { commandId: `seed:${spec.id}:${n}`, at: at(n) };
   };
   const base: Omit<Campaign, "state" | "publishedFingerprint" | "pauseReasons" | "pausedFrom" | "contributions" | "complaints" | "amlFlag"> = {
     id: spec.id,
@@ -122,10 +124,10 @@ function seedOne(state: CollectState, spec: SeedSpec): CollectState {
 
   const vouchers = Object.values(next.vouchers).filter((voucher) => voucher.campaignId === spec.id);
   vouchers.slice(0, spec.redeemed ?? 0).forEach((voucher, index) => {
-    const at = `2026-08-${String(10 + (index % 15)).padStart(2, "0")}T12:00:00.000Z`;
-    const shown = showVoucherQr(voucher, { backerId: voucher.backerId, now: at, nonce: `seed-${voucher.id}` });
+    const when = at(n + 10 + index * 12);
+    const shown = showVoucherQr(voucher, { backerId: voucher.backerId, now: when, nonce: `seed-${voucher.id}` });
     if (!shown.ok) return;
-    const redeemed = redeemVoucher(shown.value.voucher, shown.value.payload, { now: at, acquiringTxId: `acq_seed_${index + 1}` });
+    const redeemed = redeemVoucher(shown.value.voucher, shown.value.payload, { now: when, acquiringTxId: `acq_seed_${index + 1}` });
     if (redeemed.ok) next = updateVoucher(next, redeemed.value, "redeemed", meta());
   });
   (spec.reviews ?? []).forEach((text, index) => {

@@ -35,19 +35,20 @@ function WizardInner() {
   const { mounted, tenantId } = useBiz();
   // Подсказки агента зависят от отрасли бизнеса — форма создаётся после загрузки стора.
   if (!mounted) return null;
-  return <WizardForm key={tenantId} />;
+  return <WizardForm key={tenantId} tenantId={tenantId} />;
 }
 
-function WizardForm() {
+function WizardForm({ tenantId }: { tenantId: string }) {
   const params = useSearchParams();
   const router = useRouter();
-  const { store, tenantId, campaigns, collect } = useBiz();
+  // tenantId приходит снаружи: собственный useBiz() этого компонента в первом рендере ещё видит сид.
+  const { store, campaigns, collect } = useBiz();
   const hint = COST_SHARE[tenantId] ?? COST_SHARE.horeca!;
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const supplierFromCheck = params.get("supplier") ?? "";
   const [form, setForm] = useState({
-    title: supplierFromCheck ? `Закупка у «${supplierFromCheck}»` : "Закупка оборудования",
+    title: supplierFromCheck ? `Закупка: ${supplierFromCheck}` : "Закупка оборудования",
     amount: params.get("amount") ?? "",
     supplierName: supplierFromCheck,
     supplierInn: "7700000099",
