@@ -48,7 +48,8 @@ function WizardForm({ tenantId }: { tenantId: string }) {
   const [error, setError] = useState<string | null>(null);
   const supplierFromCheck = params.get("supplier") ?? "";
   const [form, setForm] = useState({
-    title: supplierFromCheck ? `Закупка: ${supplierFromCheck}` : "Закупка оборудования",
+    // Название сбора = название покупки из «Проверки траты».
+    title: params.get("item") || (supplierFromCheck ? `Закупка: ${supplierFromCheck}` : "Закупка оборудования"),
     amount: params.get("amount") ?? "",
     supplierName: supplierFromCheck,
     supplierInn: "7700000099",
@@ -105,7 +106,7 @@ function WizardForm({ tenantId }: { tenantId: string }) {
     });
     if (createError) return setError(createError);
     store.collectCommand(id, { type: "submit" });
-    router.push(`/biz/campaign/${id}`);
+    router.push(`/ni/campaigns/${id}?from=metronom`);
   }
 
   return (

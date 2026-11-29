@@ -21,7 +21,8 @@ export function useBiz() {
   const collect = mounted ? store.collect : COLLECT_SEED;
   const core = mounted ? store : SERVER_CORE;
   const biz = mounted ? store.biz : SERVER_BIZ;
-  const tenantId = ni.activeProfileId;
+  // Один профиль бизнеса: тот, что открыт в Метрономе.
+  const tenantId = core.industryProfileId;
   const snapshot = buildBizSnapshot(core, collect, tenantId, store.taxSettings);
   const campaigns = Object.values(collect.campaigns)
     .filter((campaign) => campaign.tenantId === tenantId)

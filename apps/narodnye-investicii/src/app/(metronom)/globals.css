@@ -415,7 +415,7 @@ svg {
   text-transform: uppercase;
 }
 
-.eyebrow.red {
+.eyebrow.accent {
   color: var(--accent);
 }
 
@@ -1598,6 +1598,17 @@ svg {
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-warning) 16%, transparent);
 }
 
+.status-dot.info {
+  background: var(--color-info);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-info) 16%, transparent);
+}
+
+.goal-entry-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .status-dot.red {
   background: var(--danger);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-danger) 14%, transparent);
@@ -1859,11 +1870,12 @@ svg {
     0 10px 22px color-mix(in srgb, var(--color-warning) 8%, transparent);
 }
 
+/* «Новый счёт от поставщика» — не ошибка: синий, не красный (SPEC 3.2). */
 .scenario-entry-card-red {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-danger-soft) 98%, transparent), color-mix(in srgb, var(--color-danger-soft) 94%, transparent));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary-soft) 98%, transparent), color-mix(in srgb, var(--color-primary-soft) 94%, transparent));
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 32%, transparent),
-    0 10px 22px color-mix(in srgb, var(--color-danger) 8%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 32%, transparent),
+    0 10px 22px color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
 
 .scenario-entry-card-dark {
@@ -2382,8 +2394,8 @@ svg {
 
 .scenario-warning {
   border-radius: 16px;
-  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  color: var(--danger);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  color: var(--color-text);
   padding: 12px 14px;
   font-size: 12px;
   line-height: 1.45;

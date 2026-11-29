@@ -146,7 +146,8 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
           loginStatus: "success",
           businessStatus: "needs_clarification",
         },
-        "home_entry",
+        // «Главная банка» (/home) убрана из стартового пути — доступна только по прямой ссылке.
+        "intro",
       );
     case "show_login_error":
       return {

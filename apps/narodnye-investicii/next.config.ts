@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Главный вход — кабинет Метронома /biz (три вкладки, SPEC 2.8); витрина бэкера — /backer; прежние зоны — /ni и /metronom.
+// Стартовый экран — Метроном (/metronom → онбординг, затем «Сегодня»). Экраны «Народного предзаказа» открываются из него; витрина бэкера — /backer.
 // Оба живут в одном приложении, каждый со своим корневым layout.
 const nextConfig: NextConfig = {
   // SPEC 2.7: сбор «Пересматриваю стратегию» скрыт, пока FEATURE_RECOVERY_CAMPAIGN не равен "true".
@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   allowedDevOrigins: ["127.0.0.1"],
   async redirects() {
-    return [{ source: "/", destination: "/biz", permanent: false }];
+    return [{ source: "/", destination: "/metronom", permanent: false }];
   },
   turbopack: {
     root: __dirname,

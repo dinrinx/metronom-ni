@@ -68,7 +68,8 @@ export function checkPurchase(input: {
 
   const days = plan.days;
   const netPerDay = days.length > 0 ? (days.reduce((sum, day) => sum + day.inflows - day.outflows, 0)) / days.length : 0;
-  const waitDays = netPerDay > 0 ? Math.ceil(shortfall / netPerDay) : 90;
+  // Дату «когда хватит» называем, только если поток денег положительный; иначе честно говорим, что её нет.
+  const waitDays = netPerDay > 0 ? Math.ceil(shortfall / netPerDay) : null;
   const creditInterest = Math.round(amount * CREDIT_RATE_YEAR * (CREDIT_MONTHS / 12));
   const preorderCost = Math.round(amount * (PREORDER_REWARD_COST_SHARE + PREORDER_TAX_RATE));
 
@@ -76,12 +77,15 @@ export function checkPurchase(input: {
     {
       id: "delay",
       title: "Отложить в конверт и купить позже",
-      summary: "Откладывать свободные поступления в конверт и купить, когда денег хватит без ущерба резерву.",
+      summary:
+        waitDays === null
+          ? "Откладывать свободные поступления в конверт. При текущем потоке денег за 30 дней сумма не накопится — сначала сократите расходы."
+          : "Откладывать свободные поступления в конверт и купить, когда денег хватит без ущерба резерву.",
       risk: 1,
       cost: 0,
       debtLoad: 0,
       impact: 3,
-      availableDate: addDays(input.today, waitDays),
+      ...(waitDays === null ? {} : { availableDate: addDays(input.today, waitDays) }),
     },
     {
       id: "installment",

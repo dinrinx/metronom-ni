@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { CAMPAIGN_STATE_LABEL, PAUSE_REASON_LABEL, campaignProgress } from "@/lib/campaignView";
+import { CAMPAIGN_STATE_LABEL, PAUSE_REASON_LABEL, backersLabel, campaignProgress } from "@/lib/campaignView";
 import { formatRub } from "@/lib/format";
 import { useAppState } from "@/state/AppStateContext";
 import type { CampaignCommand } from "@m/domain/collect/campaign";
@@ -98,7 +98,7 @@ export function CampaignManage({ id, backHref }: { id: string; backHref: string 
               <span>{percent}%</span>
             </div>
             <p className="mt-3 text-caption text-text-secondary">
-              {backers} бэкеров · награда «{campaign.reward.title}» за {formatRub(campaign.reward.unitPrice)}
+              {backersLabel(backers)} · награда «{campaign.reward.title}» за {formatRub(campaign.reward.unitPrice)}
             </p>
           </Card>
 

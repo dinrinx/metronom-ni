@@ -23,7 +23,7 @@ export type ConnectedSourceId =
   | "vtb_account"
   | "vtb_acquiring"
   | "vtb_sbp"
-  | "multibank"
+  | "other_banks"
   | "documents"
   | "industry_ops";
 

@@ -21,6 +21,7 @@ function PurchaseInner() {
   const { biz, snapshot } = useBiz();
   const [amount, setAmount] = useState(params.get("amount") ?? "");
   const [supplier, setSupplier] = useState(params.get("supplier") ?? "");
+  const [item, setItem] = useState(params.get("item") ?? "");
   const [result, setResult] = useState<PurchaseCheck | null>(null);
 
   function check() {
@@ -38,13 +39,14 @@ function PurchaseInner() {
   }
 
   return (
-    <BizShell tab="goals">
+    <BizShell>
       <div className="flex flex-col px-6 py-6">
-        <BackLink href="/biz/goals" />
+        <BackLink href="/safe-to-spend" label="Назад в Метроном" />
         <h1 className="mt-4 text-h1 text-ink">Хочу купить</h1>
         <p className="mt-2 text-body text-text-secondary">Метроном проверит, не опустит ли покупка деньги ниже резерва в ближайшие 30 дней.</p>
         <div className="mt-6 flex flex-col gap-3">
           <Input inputMode="numeric" placeholder="Сумма покупки" suffix="₽" value={amount} onChange={(e) => { setAmount(e.target.value); setResult(null); }} />
+          <Input placeholder="Что покупаю" value={item} onChange={(e) => { setItem(e.target.value); setResult(null); }} />
           <Input placeholder="Поставщик" value={supplier} onChange={(e) => { setSupplier(e.target.value); setResult(null); }} />
           <Button fullWidth disabled={num(amount) <= 0 || supplier.trim() === ""} onClick={check}>
             Проверить трату
@@ -79,7 +81,7 @@ function PurchaseInner() {
                     {option.id === "preorder" && (
                       <Link
                         className="mt-3 block"
-                        href={`/biz/campaign/new?amount=${result.amount}&supplier=${encodeURIComponent(result.supplierName)}`}
+                        href={`/biz/campaign/new?amount=${result.amount}&supplier=${encodeURIComponent(result.supplierName)}&item=${encodeURIComponent(item.trim())}`}
                       >
                         <Button fullWidth>Предзаказ у своих клиентов</Button>
                       </Link>

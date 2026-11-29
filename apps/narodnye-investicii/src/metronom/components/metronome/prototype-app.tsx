@@ -9,9 +9,7 @@ import {
   BeautySparkIcon,
   BellIcon,
   CashboxIcon,
-  ChatOutlineIcon,
   CoffeeCupIcon,
-  ClockOutlineIcon,
   ChevronRightIcon,
   DocumentIcon,
   FolderIcon,
@@ -52,6 +50,8 @@ import { CLARIFY_OPTIONS, PROCESSING_TASKS } from "@m/lib/demo/fixtures";
 import { formatCompactRuDateTime, formatMoney, formatRuDate } from "@m/lib/formatting";
 import { INDUSTRY_PROFILES } from "@m/lib/industry/profiles";
 import { getPathForStep, getStepForPath } from "@m/lib/navigation/step-paths";
+import { campaignRaised } from "@m/domain/collect/envelopes";
+import type { Campaign } from "@m/domain/collect/types";
 import type { ConnectedSourceId, DemoStepId, IndustryProfileId, ReserveMode } from "@m/domain/types";
 
 type ScreenProps = {
@@ -371,7 +371,7 @@ function HomeEntryScreen({
           <span>Метроном</span>
           <span className="brand-pill">AI-агент</span>
         </div>
-        <h2 className="metronome-card-title">Кампания завершена. Пора обновить сводку</h2>
+        <h2 className="metronome-card-title">Сбор завершён. Пора обновить сводку</h2>
         <p className="metronome-card-copy">Найдём обязательства и покажем, сколько денег действительно свободно.</p>
         <div data-testid="open-metronome">
           <MobileButton label="Открыть Метроном →" onClick={() => goTo("intro")} variant="light" />
@@ -381,7 +381,7 @@ function HomeEntryScreen({
       <section className="fact-card fact-card-campaign">
         <div className="row-between fact-card-head">
           <span className="fact-card-kicker">Народный предзаказ</span>
-          <span className="status-chip green campaign-chip">Кампания завершена</span>
+          <span className="status-chip green campaign-chip">Сбор завершён</span>
         </div>
         <strong className="fact-card-title">{profile.campaignTitle}</strong>
         <div className="progress-track">
@@ -492,7 +492,7 @@ function IntroScreen({ goTo, viewModel }: Pick<ScreenProps, "goTo" | "viewModel"
 }
 
 function SourceIcon({ id }: { id: ConnectedSourceId }) {
-  if (id === "vtb_account" || id === "multibank") return <BankIcon />;
+  if (id === "vtb_account" || id === "other_banks") return <BankIcon />;
   if (id === "industry_ops") return <CashboxIcon />;
   return <FolderIcon />;
 }
@@ -690,44 +690,24 @@ function getScenarioCompareOutcome(step: DailyCycleScenarioStep, compareId: stri
   return null;
 }
 
-function BottomNav({
-  activeIndex,
-  goTo,
-  showToast,
-}: Pick<ScreenProps, "goTo" | "showToast"> & { activeIndex: 0 | 3 }) {
+/** Нижняя навигация Метронома (SPEC 2.8): «Цели» ведёт в сборы «Народного предзаказа» внутри Метронома. */
+function BottomNav({ activeIndex, goTo }: Pick<ScreenProps, "goTo"> & { activeIndex: 0 | 1 | 2 | null }) {
   const items = [
-    { label: "Главный", icon: <HomeOutlineIcon /> },
-    { label: "История", icon: <ClockOutlineIcon /> },
-    { label: "Платежи", icon: <WalletOutlineIcon /> },
-    { label: "Витрина", icon: <GridOutlineIcon /> },
-    { label: "Чаты", icon: <ChatOutlineIcon /> },
-  ] as const;
-
-  const handlePress = (index: number, label: string) => {
-    if (index === 0) {
-      if (activeIndex !== 0) {
-        goTo("safe_to_spend");
-      }
-      return;
-    }
-
-    if (index === 3) {
-      if (activeIndex !== 3) {
-        showToast("Витрина продуктов откроется после формирования альтернативной кредитной истории.");
-      }
-      return;
-    }
-
-    showToast(`В финальном P0 активен только раздел «${label === "Главный" ? "Главный" : "Метроном"}».`);
-  };
+    { label: "Сегодня", icon: <HomeOutlineIcon />, onPress: () => goTo("safe_to_spend") },
+    { label: "Конверты", icon: <WalletOutlineIcon />, onPress: () => goTo("envelopes") },
+    // Другой корневой layout — полная навигация.
+    { label: "Цели", icon: <GridOutlineIcon />, onPress: () => window.location.assign("/ni/campaigns") },
+  ];
 
   return (
-    <div className="bottom-nav">
+    <div className="bottom-nav" data-testid="metronom-nav">
       {items.map((item, index) => (
         <button
           key={item.label}
           className={`bottom-nav-item ${index === activeIndex ? "bottom-nav-item-active" : ""}`}
-          onClick={() => handlePress(index, item.label)}
+          onClick={() => {
+            if (index !== activeIndex) item.onPress();
+          }}
           type="button"
         >
           <span className="bottom-nav-icon">{item.icon}</span>
@@ -735,6 +715,54 @@ function BottomNav({
         </button>
       ))}
     </div>
+  );
+}
+
+const LIVE_CAMPAIGN_STATES: Campaign["state"][] = ["moderation", "active", "goal_reached", "paying_supplier", "paused"];
+const CAMPAIGN_NEXT_STEP: Partial<Record<Campaign["state"], string>> = {
+  moderation: "Ждёт модерации",
+  active: "Идёт сбор",
+  goal_reached: "Цель собрана: подтвердите этап оплаты поставщику",
+  paying_supplier: "Подтвердите следующий этап оплаты поставщику",
+  paused: "Сбор на паузе — нужна проверка",
+};
+
+/** На «Сегодня»: «Проверьте трату» или карточка активного сбора (SPEC 2.2, 2.8). Экраны НИ — по ссылке, с «Назад» в Метроном. */
+function GoalEntryCard({ profileId }: { profileId: IndustryProfileId }) {
+  const collect = useDemoStore((store) => store.collect);
+  const live = Object.values(collect.campaigns)
+    .filter((campaign) => campaign.tenantId === profileId && LIVE_CAMPAIGN_STATES.includes(campaign.state))
+    .at(-1);
+
+  if (!live) {
+    return (
+      /* eslint-disable-next-line @next/next/no-html-link-for-pages -- экран НИ в другом корневом layout */
+      <a className="micro-card goal-entry-card" data-testid="today-purchase-entry" href="/biz/purchase">
+        <strong className="safe-updates-title">Нужны деньги на покупку? Проверьте трату</strong>
+        <p className="card-copy">Метроном покажет, хватит ли денег без ущерба резерву, и предложит варианты.</p>
+      </a>
+    );
+  }
+
+  const raised = campaignRaised(live);
+  const percent = live.goalAmount > 0 ? Math.min(100, Math.round((raised / live.goalAmount) * 100)) : 0;
+  return (
+    <a className="fact-card fact-card-campaign goal-entry-card" data-testid="today-campaign-card" href={`/ni/campaigns/${live.id}?from=metronom`}>
+      <div className="row-between fact-card-head">
+        <span className="fact-card-kicker">Народный предзаказ</span>
+        <span className="status-chip gray campaign-chip">{CAMPAIGN_NEXT_STEP[live.state]}</span>
+      </div>
+      <strong className="fact-card-title">{live.title}</strong>
+      <div className="progress-track">
+        <span className="progress-fill" style={{ width: `${percent}%` }} />
+      </div>
+      <div className="row-between muted fact-card-foot">
+        <span>
+          Собрано {formatMoney(raised)} из {formatMoney(live.goalAmount)}
+        </span>
+        <strong>{percent}%</strong>
+      </div>
+    </a>
   );
 }
 
@@ -1109,7 +1137,7 @@ function CreditHistoryProductsScreen({ goTo, showToast }: Pick<ScreenProps, "goT
         </div>
       </div>
 
-      <BottomNav activeIndex={3} goTo={goTo} showToast={showToast} />
+      <BottomNav activeIndex={null} goTo={goTo} />
     </div>
   );
 }
@@ -1484,7 +1512,7 @@ function SafeToSpendScreen({
   const [stackProgress, setStackProgress] = useState(0);
   const profile = viewModel.profile;
   const segmentRows = state.envelopes
-    .filter((envelope) => ["env_rent_payroll", "env_backers", "env_tax", "env_supplier"].includes(envelope.id))
+    .filter((envelope) => ["env_rent_payroll", "env_backers", "env_tax", "env_supplier", "env_campaign_tax"].includes(envelope.id))
     .map((envelope) => ({
       label: envelope.title,
       amount: envelope.protectedAmount,
@@ -1493,7 +1521,7 @@ function SafeToSpendScreen({
           ? "var(--color-success-soft)"
           : envelope.id === "env_backers"
             ? "var(--color-warning-soft)"
-            : envelope.id === "env_tax"
+            : envelope.id === "env_tax" || envelope.id === "env_campaign_tax"
               ? "var(--color-warning-soft)"
               : "var(--color-border)",
     }))
@@ -1503,18 +1531,18 @@ function SafeToSpendScreen({
     state.businessStatus === "risk"
       ? { label: "Есть риск", dotClass: "amber" }
       : state.businessStatus === "needs_clarification"
-        ? { label: "Нужно уточнение", dotClass: "red" }
+        ? { label: "Нужно уточнение", dotClass: "info" }
         : { label: "Всё под контролем", dotClass: "green" };
-  const liveEnvelopeCards = state.envelopes.slice(0, 5).map((envelope) => {
+  const liveEnvelopeCards = state.envelopes.filter((envelope) => envelope.id !== "env_free").slice(0, 6).map((envelope) => {
     const tone =
       envelope.id === "env_rent_payroll"
         ? { bg: "var(--color-success-soft)", accent: "var(--color-success)", rail: "var(--color-success-soft)" }
         : envelope.id === "env_backers"
           ? { bg: "var(--color-warning-soft)", accent: "var(--color-warning)", rail: "var(--color-warning-soft)" }
-          : envelope.id === "env_tax"
+          : envelope.id === "env_tax" || envelope.id === "env_campaign_tax"
             ? { bg: "var(--color-warning-soft)", accent: "var(--color-warning)", rail: "var(--color-warning-soft)" }
             : envelope.id === "env_supplier"
-              ? { bg: "var(--color-danger-soft)", accent: "var(--color-danger)", rail: "var(--color-danger-soft)" }
+              ? { bg: "var(--color-primary-soft)", accent: "var(--color-primary)", rail: "var(--color-primary-soft)" }
               : { bg: "var(--color-text)", accent: "var(--color-text)", rail: "var(--color-surface)" };
 
     return {
@@ -1623,9 +1651,11 @@ function SafeToSpendScreen({
           <div className="hero-math-row grouped">
             <span>− Связано обязательствами</span>
             <strong>{formatMoney(state.committedTotal)}</strong>
-            <small>из них кампания «Народный предзаказ» — {formatMoney(state.campaignCommittedSlice)}</small>
+            <small>из них награды бэкерам «Народного предзаказа» — {formatMoney(state.campaignCommittedSlice)}</small>
           </div>
         </section>
+
+        <GoalEntryCard profileId={state.industryProfileId} />
 
         <section className="micro-card safe-updates-card">
           <div className="row-between">
@@ -1730,7 +1760,7 @@ function SafeToSpendScreen({
           ))}
         </div>
       </div>
-      <BottomNav activeIndex={0} goTo={goTo} showToast={showToast} />
+      <BottomNav activeIndex={0} goTo={goTo} />
     </div>
   );
 }
@@ -1809,7 +1839,7 @@ function EnvelopesScreen({ state, goTo, showToast, dispatchRouteAction }: Pick<S
       <h1 className="screen-title compact">Защитим деньги для важных платежей</h1>
       <p className="screen-copy">Конверты логически распределяют деньги, чтобы обязательства оставались обеспечены.</p>
 
-      <div className="fact-list-card">
+      <div className="fact-list-card" data-testid="metronom-envelopes">
         {visibleEnvelopes.map((envelope) => (
           <button
             key={envelope.id}
@@ -1837,7 +1867,7 @@ function EnvelopesScreen({ state, goTo, showToast, dispatchRouteAction }: Pick<S
       </div>
 
       <div className="metronome-card light">
-        <span className="eyebrow red">Как это работает</span>
+        <span className="eyebrow accent">Как это работает</span>
         <p className="metronome-card-copy dark">
           Конверты не создают отдельные счета сами по себе: деньги остаются на ваших счетах, но не попадают в свободный остаток.
         </p>
@@ -1912,7 +1942,7 @@ function ReserveRuleScreen({ state, goTo, dispatchRouteAction }: Pick<ScreenProp
       </div>
 
       <div className="metronome-card reserve-rule-card">
-        <span className="eyebrow red">Правило</span>
+        <span className="eyebrow accent">Правило</span>
         <strong className="metronome-card-title">Направлять 7% действительно свободных поступлений в резерв</strong>
         <p className="metronome-card-copy">
           При текущем прогнозе цель будет достигнута 4 сентября 2026 года. Если поступления снизятся, правило приостановится.
@@ -2175,6 +2205,14 @@ export function PrototypeApp() {
     pendingStateNavigationRef.current = true;
     dispatch(action);
   };
+
+  // Стартовый экран — Метроном: при первом запуске онбординг, дальше сразу «Сегодня».
+  useEffect(() => {
+    if (routeStep === "profile_picker" && state.clarificationApplied) {
+      dispatchRouteAction({ type: "go_to_step", step: "safe_to_spend", pushHistory: false });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- срабатывает при входе на стартовый маршрут
+  }, [routeStep, state.clarificationApplied]);
 
   useAutoProcessing(currentStep, state.processingIndex, dispatchRouteAction);
   useLiveExplanation(currentStep, state, dispatch);

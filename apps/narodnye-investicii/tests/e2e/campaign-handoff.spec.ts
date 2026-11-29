@@ -7,13 +7,7 @@ import { formatMoney } from "../../src/metronom/lib/formatting";
 
 async function openHorecaCampaign(page: Page, id: string) {
   await page.setViewportSize({ width: 393, height: 852 });
-  // Выбираем профиль HoReCa в самом НИ, без подмены localStorage.
-  await page.goto("/ni/dashboard");
-  await page.getByRole("button", { name: "Понятно" }).click();
-  await page.getByRole("button", { name: "HoReCa" }).click();
-  await expect
-    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("metronom-app") ?? "{}").state?.ni?.activeProfileId))
-    .toBe("horeca");
+  // Один профиль бизнеса: НИ работает с бизнесом, открытым в Метрономе (по умолчанию HoReCa).
   await page.goto(`/ni/campaigns/${id}`);
 }
 
@@ -40,7 +34,7 @@ test("сбор из «Народного предзаказа» создаёт �
   await expect(page).toHaveURL(/\/safe-to-spend$/);
   await expect(page.locator(".free-amount")).toHaveText(formatMoney(expectedSafe));
   await expect(page.getByTestId("live-envelopes-stack")).toContainText(formatMoney(ledger.rewards.amount));
-  await expect(page.getByText(`из них кампания «Народный предзаказ» — ${formatMoney(ledger.rewards.amount)}`)).toBeVisible();
+  await expect(page.getByText(`из них награды бэкерам «Народного предзаказа» — ${formatMoney(ledger.rewards.amount)}`)).toBeVisible();
 
   // Один стор и один ключ: событие снято, отдельных ключей передачи нет.
   const storage = await page.evaluate(() => ({ keys: Object.keys(localStorage), app: JSON.parse(localStorage.getItem("metronom-app") ?? "{}") }));
@@ -69,10 +63,11 @@ test("недобор к дедлайну → автоматический воз
   await expect(page.getByTestId("campaign-state")).toHaveText("Деньги возвращены");
 });
 
-test("the site root opens the Метроном cabinet, старые зоны доступны", async ({ page }) => {
+test("корень открывает Метроном; «главная банка» доступна только по прямой ссылке", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/biz(\/|$)/);
-  await expect(page.getByText("Ваш бизнес уже работает?")).toBeVisible();
+  await expect(page).toHaveURL(/\/metronom$/);
+  await page.goto("/ni");
+  await expect(page).toHaveURL(/\/metronom$/);
   await page.goto("/metronom");
   await expect(page.getByText("Выбери профиль")).toBeVisible();
 });

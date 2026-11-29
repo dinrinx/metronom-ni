@@ -1,24 +1,24 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
-import { formatRub } from "@/lib/format";
-import type { BusinessProfile } from "@/types";
 import type { Campaign } from "@m/domain/collect/types";
 import { CampaignCard } from "./CampaignCard";
 
-interface Props {
-  profile: BusinessProfile;
-  campaigns: Campaign[];
-  onOpenLastPayment: () => void;
-  onOpenFund: () => void;
-}
-
-export function CampaignListScreen({ profile, campaigns, onOpenLastPayment, onOpenFund }: Props) {
+/** Вкладка «Цели» Метронома (SPEC 2.8): «Проверить трату» + мои сборы. */
+export function CampaignListScreen({ campaigns }: { campaigns: Campaign[] }) {
   return (
     <div className="flex flex-col px-6 py-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-h1 text-ink">Сборы</h1>
+        <h1 className="text-h1 text-ink">Цели</h1>
       </div>
 
+      <Link href="/biz/purchase" className="mt-4 block" data-testid="goals-purchase-entry">
+        <Card>
+          <p className="text-card-title text-ink">Проверить трату</p>
+          <p className="mt-1 text-caption text-text-secondary">Хватит ли денег на покупку и какие есть варианты</p>
+        </Card>
+      </Link>
+
+      <p className="mt-6 text-caption font-semibold uppercase text-text-secondary">Мои сборы</p>
       <div className="mt-4 flex flex-col gap-3">
         {campaigns.length === 0 && <p className="text-body text-text-secondary">Сборов пока нет</p>}
         {campaigns.map((c) => (
@@ -27,27 +27,6 @@ export function CampaignListScreen({ profile, campaigns, onOpenLastPayment, onOp
           </Link>
         ))}
       </div>
-
-      <button onClick={onOpenLastPayment} className="mt-4 text-left">
-        <Card className="flex items-center justify-between">
-          <div>
-            <p className="text-caption uppercase text-text-secondary">Последняя транзакция</p>
-            <p className="mt-1 text-body font-semibold text-ink">{formatRub(profile.lastTransaction.amount)}</p>
-          </div>
-          <span className="text-ink">›</span>
-        </Card>
-      </button>
-
-      <button onClick={onOpenFund} className="mt-3 text-left">
-        <Card inverse className="flex items-center justify-between">
-          <div>
-            <p className="text-caption uppercase text-white/70">Фонд стабильности</p>
-            <p className="mt-1 text-body font-semibold">{formatRub(profile.stabilityFund)}</p>
-          </div>
-          <span>›</span>
-        </Card>
-      </button>
-
     </div>
   );
 }

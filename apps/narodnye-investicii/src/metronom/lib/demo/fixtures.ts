@@ -201,7 +201,7 @@ function source(id: string, type: SourceRef["type"], title: string): SourceRef {
 const commonSources = {
   vtbAccount: source("src_vtb_account", "bank_operation", "Счёт ВТБ"),
   vtbAcquiring: source("src_vtb_acquiring", "bank_operation", "Эквайринг ВТБ"),
-  niCampaign: source("src_campaign", "crowdfunding", "Кампания «Народный предзаказ»"),
+  niCampaign: source("src_campaign", "crowdfunding", "Сбор «Народный предзаказ»"),
   lease: source("src_lease", "contract", "Договор аренды №7-А от 12 марта"),
   payroll: source("src_payroll", "payroll", "Зарплатный реестр"),
   tax: source("src_tax", "tax", "Налоговый календарь"),
@@ -214,7 +214,7 @@ export function createInitialConnectedSources(): ConnectedSourceState {
     vtb_account: true,
     vtb_acquiring: true,
     vtb_sbp: true,
-    multibank: false,
+    other_banks: false,
     documents: false,
     industry_ops: false,
   };

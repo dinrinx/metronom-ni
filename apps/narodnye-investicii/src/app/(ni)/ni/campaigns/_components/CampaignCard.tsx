@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/Card";
-import { CAMPAIGN_STATE_LABEL, campaignProgress } from "@/lib/campaignView";
+import { CAMPAIGN_STATE_LABEL, backersLabel, campaignProgress } from "@/lib/campaignView";
 import { formatRub } from "@/lib/format";
 import type { Campaign } from "@m/domain/collect/types";
 
@@ -27,7 +27,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
         <span>{percent}%</span>
       </div>
 
-      <p className="mt-3 text-caption text-text-secondary">{backers} бэкеров</p>
+      <p className="mt-3 text-caption text-text-secondary">{backersLabel(backers)}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <span className="rounded-full bg-white px-2.5 py-1 text-[11px] text-ink">
           {campaign.reward.title} · {formatRub(campaign.reward.unitPrice)}

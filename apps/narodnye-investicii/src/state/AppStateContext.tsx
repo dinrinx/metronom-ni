@@ -36,7 +36,10 @@ export function useAppState(): {
   const [mounted, setMounted] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- однократный флаг гидрации
   useEffect(() => setMounted(true), []);
-  const state = mounted ? stored : initialAppState;
+  // Один профиль бизнеса (SPEC 1 п. 1): «Народный предзаказ» работает с тем бизнесом, что открыт в Метрономе.
+  const coreProfileId = useAppStore((store) => store.industryProfileId);
+  const base = mounted ? stored : initialAppState;
+  const state = { ...base, activeProfileId: mounted ? coreProfileId : "horeca" as const };
   const collect = mounted ? storedCollect : COLLECT_SEED;
   const activeProfile = state.profiles[state.activeProfileId];
   const campaigns = Object.values(collect.campaigns)

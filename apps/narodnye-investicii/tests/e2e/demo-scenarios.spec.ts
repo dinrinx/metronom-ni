@@ -8,7 +8,7 @@ async function start(page: Page, id: "e2e" | "attack" | "shortfall") {
 }
 
 function rewardsEnvelope(page: Page) {
-  return page.getByTestId("money-envelopes").locator("div", { hasText: /^Награды бэкерам/ }).locator("span").last();
+  return page.getByTestId("metronom-envelopes").locator("button", { hasText: "Награды бэкерам" }).locator("small");
 }
 
 test("1. Сквозной: трата → предзаказ → модерация → цель → оплата этапа → QR → конверт уменьшился", async ({ page }) => {
@@ -40,7 +40,7 @@ test("1. Сквозной: трата → предзаказ → модерац�
   // Журнал ведётся по демо-часам.
   await expect(page.getByText(/^2026-08-11 · Оплата поставщику → Выполнен/)).toBeVisible();
 
-  await page.goto("/biz/money");
+  await page.goto("/envelopes");
   const before = await rewardsEnvelope(page).textContent();
 
   await page.goto("/backer/rewards");
@@ -50,7 +50,7 @@ test("1. Сквозной: трата → предзаказ → модерац�
   await page.getByRole("button", { name: "Касса считала QR (демо)" }).click();
   await expect(page.getByTestId("voucher-state").first()).toHaveText("Получена");
 
-  await page.goto("/biz/money");
+  await page.goto("/envelopes");
   const toNumber = (text: string | null) => Number((text ?? "").replace(/\D/g, ""));
   await expect.poll(async () => toNumber(await rewardsEnvelope(page).textContent())).toBe(toNumber(before) - 1_750);
 });

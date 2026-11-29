@@ -32,10 +32,10 @@ export async function reachSafeToSpend(page: Page, profileLabel: keyof typeof pr
   }).toPass({ timeout: 10_000 });
   await expect(loginSubmit).toBeEnabled();
   await loginSubmit.click();
-  await page.getByTestId("open-metronome").click();
+  // «Главная банка» убрана из стартового пути: после входа сразу онбординг Метронома.
   await expect(page.getByTestId("go-sources").getByRole("button")).toBeEnabled();
   await page.getByTestId("go-sources").getByRole("button").click();
-  await page.getByTestId("connect-multibank").click();
+  await page.getByTestId("connect-other_banks").click();
   await page.getByTestId("connect-documents").click();
   await page.getByTestId("connect-industry_ops").click();
   await page.getByTestId("collect-obligations").click();

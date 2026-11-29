@@ -21,12 +21,7 @@ function CampaignsPageInner() {
     <div className="flex justify-center bg-surface md:h-full">
       <div className="w-full max-w-md bg-white pb-28">
         {view === "list" && (
-          <CampaignListScreen
-            profile={activeProfile}
-            campaigns={campaigns}
-            onOpenLastPayment={() => setView("payment")}
-            onOpenFund={() => setView("fund")}
-          />
+          <CampaignListScreen campaigns={campaigns} />
         )}
 
         {view === "payment" && (

@@ -25,7 +25,7 @@ import { niReducer, type Action as NiAction } from "@/state/niReducer";
 import type { AppState } from "@/types";
 
 export const APP_STORAGE_KEY = "metronom-app";
-const STORE_VERSION = 2;
+const STORE_VERSION = 3;
 /** Ключи до объединения сторов — удаляются при первом запуске. */
 const LEGACY_KEYS = ["metronome-demo-state", "kontur-doveria-state", "handoff:campaign-closed"];
 

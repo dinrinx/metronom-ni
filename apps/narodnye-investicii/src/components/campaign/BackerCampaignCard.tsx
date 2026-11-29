@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/Card";
-import { campaignProgress } from "@/lib/campaignView";
+import { backersLabel, campaignProgress } from "@/lib/campaignView";
 import { formatDate, formatRub } from "@/lib/format";
 import type { Campaign } from "@m/domain/collect/types";
 import type { PromiseHistory } from "@m/domain/collect/promises";
@@ -36,7 +36,7 @@ export function BackerCampaignCard({
           <div className="h-2 rounded-full bg-accent" style={{ width: `${barPercent}%` }} />
         </div>
         <p className="mt-2 text-caption text-text-secondary">
-          {formatRub(raised)} из {formatRub(campaign.goalAmount)} · {percent}% · {backers} бэкеров · до {formatDate(campaign.deadline)}
+          {formatRub(raised)} из {formatRub(campaign.goalAmount)} · {percent}% · {backersLabel(backers)} · до {formatDate(campaign.deadline)}
         </p>
       </Card>
 

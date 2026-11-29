@@ -92,10 +92,10 @@ export function buildIndustryViewModel(state: DemoState) {
       connected: state.connectedSources.vtb_account && state.connectedSources.vtb_acquiring && state.connectedSources.vtb_sbp,
     },
     {
-      id: "multibank",
+      id: "other_banks",
       title: "Счета в других банках",
       sub: "Открытые API ЦБ или выписка 1С / CSV",
-      connected: state.connectedSources.multibank,
+      connected: state.connectedSources.other_banks,
     },
     {
       id: "documents",
@@ -130,7 +130,7 @@ export function buildIndustryViewModel(state: DemoState) {
   const calcSources = [
     `${formatMoney(state.currentAccountsTotal)} — факт: ${profile.fact}`,
     `${formatMoney(state.committedTotal)} — прогноз: ${profile.forecast}`,
-    `${formatMoney(state.campaignCommittedSlice)} — кампания и ${profile.rewardFulfilled.toLowerCase()}`,
+    `${formatMoney(state.campaignCommittedSlice)} — сбор и ${profile.rewardFulfilled.toLowerCase()}`,
     `${formatMoney(supplierObligation?.amount ?? 0)} — ${profile.invoiceSubject}, ${supplierDueCopy}`,
   ];
 
