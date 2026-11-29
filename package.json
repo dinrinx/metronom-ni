@@ -1,6 +1,10 @@
 {
   "private": true,
   "scripts": {
-    "dev": "npm --prefix apps/narodnye-investicii run dev"
+    "dev": "npm --prefix apps/narodnye-investicii run dev",
+    "build": "npm --prefix apps/narodnye-investicii run build",
+    "start": "npm --prefix apps/narodnye-investicii run start",
+    "test": "npm --prefix apps/narodnye-investicii test",
+    "test:e2e": "npm --prefix apps/narodnye-investicii run test:e2e"
   }
 }

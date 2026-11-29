@@ -87,3 +87,8 @@
 - «Назад в Метроном» везде ведёт на `/`: корень сам открывает «Сегодня» нужного режима (`/biz/plan` или `/safe-to-spend`).
 - Не сделано: автопереход «План» → «Ритм» через 14 дней операций (SPEC 2.8).
 - Проверки: typecheck, lint (0 ошибок), build, vitest 32/32, e2e 18/18 (новый тест режима «План» в `tests/e2e/cjm.spec.ts`).
+
+## Шаг I: README, STATUS, подготовка к деплою — готово
+- `README.md` в корне: что это, устройство, запуск локально и в Docker без интернета, демо-сценарии, заглушки, вне скоупа. `docs/STATUS.md` — таблица «Готово / В работе / На пилот» по SPEC 2, 4, 4.6, 5.
+- Production: `output: "standalone"`, `postbuild` копирует `public` и `.next/static`, `npm start` → `node .next/standalone/server.js`. Dockerfile многоэтапный (рабочий слой — только standalone, не root), `docker-compose.yml` в корне, корневые скрипты `build/start/test/test:e2e`. `DEPLOY.md` обновлён (Docker / Node / Vercel, проверка после деплоя).
+- Проверки: build ок, smoke-тест production-сервера (маршруты, `/ni/crisis` 404, `/api/llm` — шаблон, нет внешних URL, шрифт локальный), lint 0 ошибок, typecheck, vitest 32/32, e2e 18/18. Docker-образ не собирался — Docker-демон на машине не запущен.

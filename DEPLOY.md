@@ -1,47 +1,52 @@
-# Деплой на Vercel
+# Деплой
 
-«Народные инвестиции» (`/ni`) открываются первыми, а Метроном — по переходу из НИ после закрытия сбора (`/campaign-handoff`). Это **одно Next-приложение** в `apps/narodnye-investicii`:
-один Vercel-проект, один домен, без прокси и переадресаций.
+Одно Next.js-приложение в `apps/narodnye-investicii`. Стартовый экран — Метроном (`/` → `/metronom`). Экраны «Народного предзаказа» открываются из Метронома, витрина бэкера — `/backer`, демо-сценарии — `/demo`.
 
-## Устройство
-
-- `/` перенаправляет на `/ni` (`redirects` в `next.config.ts`).
-- `src/app/(metronom)/` — корневой layout Метронома (маршруты `/metronom` — выбор профиля, `/login`, `/campaign-handoff` и т. д. через catch-all `[...slug]`), код — в `src/metronom/` (алиас `@m/*`).
-- `src/app/(ni)/ni/` — «Народные инвестиции» под префиксом `/ni`, свой корневой layout, Tailwind и шрифты. Стили зон не пересекаются: у каждой группы свой корневой layout и свой CSS.
-- `src/app/api/llm/` — объяснения Метронома: локальная модель через `LLM_BASE_URL`/`LLM_MODEL` или шаблон ядра.
-- Передача сбора между зонами идёт через `localStorage` (`handoff:campaign-closed`) на одном origin.
-
-## Проект на Vercel
-
-- Root Directory: `apps/narodnye-investicii`
-- Framework: Next.js, Install: `npm ci`, Build: `npm run build`
-- Environment Variables (Production и Preview):
+## Переменные окружения
 
 | Переменная | Значение |
 | --- | --- |
-| `NEXT_TELEMETRY_DISABLED` | `1` |
-| `LLM_BASE_URL`, `LLM_MODEL` | только для локальной OpenAI-совместимой модели (Ollama/vLLM); пусто — шаблонный режим |
+| `NEXT_TELEMETRY_DISABLED` | `1` (уже стоит в скриптах `dev`, `build`, `start` и в Dockerfile) |
+| `FEATURE_RECOVERY_CAMPAIGN` | `false` (по умолчанию); подставляется при сборке |
+| `LLM_BASE_URL`, `LLM_MODEL` | Только для локальной OpenAI-совместимой модели (Ollama или vLLM). Пусто — шаблонный режим |
 
-`NI_ORIGIN` и `METRONOM_ORIGIN` больше не нужны — их можно удалить. Отдельный проект Метронома (`metronom-final`) тоже не нужен.
+Облачных ключей нет и быть не должно (SPEC 4.6.1).
 
-## Проверка после деплоя
+## Вариант 1. Docker / on-prem (основной для контура банка)
 
-- `/` ведёт на `/ni` (НИ), `/metronom` — вход в Метроном напрямую, `/campaign-handoff` — экран приёмки;
-- `/ni`, `/ni/campaigns` — НИ; `/ni/что-угодно` — 404;
-- закрыть сбор в `/ni/campaigns/<id>` → приёмка → подтверждение → главная Метронома.
+```bash
+docker compose up --build        # из корня репозитория → http://localhost:3000
+```
 
-## Локально
+- Образ многоэтапный: `npm ci` → `next build` с `output: "standalone"` → в рабочий слой попадают только `server.js` и нужные файлы. Запуск под непривилегированным пользователем.
+- Работает без интернета. Для сборки нужен npm-реестр или его зеркало. Перенос в закрытый контур: `docker save metronom-ni:local > metronom-ni.tar`, на месте `docker load < metronom-ni.tar` и `docker compose up`.
+
+## Вариант 2. Node без Docker
 
 ```bash
 cd apps/narodnye-investicii
 npm ci
-npm run dev        # http://localhost:3000
-npm run lint && npm run typecheck && npm run test && npm run build
-npm run test:e2e   # поднимает dev-сервер на 127.0.0.1:3000
+npm run build                    # postbuild копирует public и .next/static в .next/standalone
+PORT=3000 HOSTNAME=0.0.0.0 npm start
 ```
 
-## Заметки
+## Вариант 3. Vercel (демо-стенд)
 
-- `reactStrictMode: false` в `next.config.ts`: в dev двойной запуск эффектов затирает сохранённое состояние НИ (`AppStateProvider`). На проде этого нет.
-- `typecheck` гоняет две конфигурации: обычную и строгую `tsconfig.metronom.json` для кода Метронома (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`).
-- Жёстко зашитые демо-данные (`850 000 ₽` в `src/metronom/lib/industry/profiles.ts`, стартовые суммы в `src/metronom/lib/demo/fixtures.ts`) — прототип, а не ошибка деплоя.
+- Root Directory: `apps/narodnye-investicii`; Framework: Next.js; Install: `npm ci`; Build: `npm run build`.
+- Переменные — из таблицы выше. `NI_ORIGIN` и `METRONOM_ORIGIN` больше не нужны.
+
+## Проверка после деплоя
+
+- `/` → `/metronom` (вопрос «Бизнес уже работает?»), `/ni` → `/`, `/ni/crisis` — 404.
+- Отвечают 200: `/biz/plan`, `/biz/purchase`, `/ni/campaigns`, `/backer`, `/demo`.
+- `POST /api/llm` без `LLM_*` возвращает шаблонный текст (`"source":"template"`).
+- В HTML нет внешних URL (шрифты отдаются из `/_next/static/media`).
+- Прогнать три сценария на `/demo`.
+
+## Перед релизом
+
+```bash
+cd apps/narodnye-investicii
+npm run lint && npm run typecheck && npm test && npm run build
+npm run test:e2e                 # сам поднимает dev-сервер на 127.0.0.1:3000
+```

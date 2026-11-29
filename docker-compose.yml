@@ -1,0 +1,15 @@
+# Запуск: docker compose up --build  →  http://localhost:3000
+# Приложение не ходит во внешнюю сеть. LLM по умолчанию в шаблонном режиме; для локальной модели
+# (Ollama/vLLM) задайте LLM_BASE_URL и LLM_MODEL, например через .env рядом с этим файлом.
+services:
+  app:
+    build:
+      context: ./apps/narodnye-investicii
+    image: metronom-ni:local
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    restart: unless-stopped
