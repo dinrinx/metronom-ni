@@ -10,7 +10,7 @@ test("closing a campaign in НИ reserves backer rewards on the Metronom home sc
   await page.getByRole("button", { name: "Понятно" }).click();
   await page.getByRole("button", { name: "HoReCa" }).click();
   await expect
-    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("kontur-doveria-state") ?? "{}").activeProfileId))
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("metronom-app") ?? "{}").state?.ni?.activeProfileId))
     .toBe("horeca");
 
   await page.goto("/ni/campaigns/horeca-campaign-1");
@@ -49,7 +49,11 @@ test("closing a campaign in НИ reserves backer rewards on the Metronom home sc
   await expect(page.locator(".free-amount")).toHaveText(formatMoney(expectedSafe));
   await expect(page.getByTestId("live-envelopes-stack")).toContainText(formatMoney(expectedBackers));
   await expect(page.getByText(`из них кампания «Народный предзаказ» — ${formatMoney(expectedBackers)}`)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("handoff:campaign-closed"))).toBeNull();
+  // Один стор и один ключ: событие закрытия снято из общего стора, отдельных ключей передачи нет.
+  const storage = await page.evaluate(() => ({ keys: Object.keys(localStorage), app: JSON.parse(localStorage.getItem("metronom-app") ?? "{}") }));
+  expect(storage.app.state.pendingHandoff).toBeNull();
+  expect(storage.keys).not.toContain("handoff:campaign-closed");
+  expect(storage.keys).not.toContain("kontur-doveria-state");
 });
 
 test("the site root opens НИ first, Метроном has its own entry", async ({ page }) => {

@@ -1,24 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { calculateSafeToSpend, calculateTotalCommitted } from "@m/domain/finance/calculate-safe-to-spend";
 import type { DemoAction } from "@m/domain/events/reducer";
 import type { DemoState } from "@m/domain/types";
 import { formatMoney, formatRuDate } from "@m/lib/formatting";
 import { applyCampaignClosed, mergeBackerObligation } from "@m/lib/handoff/applyCampaignClosed";
-import { clearHandoff, readHandoff } from "@m/lib/handoff/campaign-closed";
+import { useAppStore } from "@/state/appStore";
 
 type Draft = { quantity: string; deadline: string; unitCost: string };
 
 const EMPTY_DRAFT: Draft = { quantity: "", deadline: "", unitCost: "" };
-
-const subscribe = () => () => {};
-const getServerSnapshot = () => "";
-
-function getSnapshot() {
-  const event = readHandoff();
-  return event ? JSON.stringify(event) : "none";
-}
 
 function toNumber(value: string) {
   const parsed = Number(value);
@@ -34,8 +26,13 @@ export function CampaignHandoffScreen({
   dispatch: (action: DemoAction) => void;
   dispatchRouteAction: (action: DemoAction) => void;
 }) {
-  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const event = useMemo(() => (snapshot === "" || snapshot === "none" ? null : readHandoff()), [snapshot]);
+  // Закрытый сбор лежит в общем сторе; до монтирования рендер совпадает с серверным (пустой экран).
+  const pendingHandoff = useAppStore((store) => store.pendingHandoff);
+  const clearPendingHandoff = useAppStore((store) => store.clearPendingHandoff);
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- однократный флаг гидрации
+  useEffect(() => setMounted(true), []);
+  const event = mounted ? pendingHandoff : null;
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
 
   const profileMismatch = event !== null && event.profileId !== state.industryProfileId;
@@ -66,7 +63,7 @@ export function CampaignHandoffScreen({
     });
   }, [drafts, event]);
 
-  if (snapshot === "" || profileMismatch) {
+  if (!mounted || profileMismatch) {
     return <div className="screen-body" />;
   }
 
@@ -103,7 +100,7 @@ export function CampaignHandoffScreen({
 
   const confirm = () => {
     dispatchRouteAction({ type: "apply_campaign_handoff", campaignTitle: event.title, obligations });
-    clearHandoff();
+    clearPendingHandoff();
   };
 
   return (

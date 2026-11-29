@@ -59,7 +59,7 @@ function pushStep(state: DemoState, step: DemoStepId, pushHistory = true): DemoS
   };
 }
 
-function recalculateState(state: DemoState, reason: string): DemoState {
+export function recalculateState(state: DemoState, reason: string): DemoState {
   const committedTotal = calculateTotalCommitted(state.obligations);
   const safeToSpend = calculateSafeToSpend(state.currentAccountsTotal, committedTotal);
 

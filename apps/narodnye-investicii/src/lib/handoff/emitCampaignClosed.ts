@@ -1,5 +1,6 @@
 import type { BusinessProfile, Campaign } from "@/types";
-import { type CampaignClosed, writeHandoff } from "@m/lib/handoff/campaign-closed";
+import { type CampaignClosed, isCampaignClosed } from "@m/lib/handoff/campaign-closed";
+import { useAppStore } from "@/state/appStore";
 
 function isCompleteCampaign(campaign: Partial<Campaign>): campaign is Campaign {
   return (
@@ -21,7 +22,7 @@ function toClosedStatus(status: CampaignClosed["status"] | Campaign["status"]): 
 export function emitCampaignClosed(campaign: Partial<Campaign>, activeProfile: BusinessProfile): boolean {
   if (!isCompleteCampaign(campaign)) return false;
 
-  return writeHandoff({
+  const event: CampaignClosed = {
     campaignId: campaign.id,
     profileId: activeProfile.id,
     title: campaign.title,
@@ -31,5 +32,9 @@ export function emitCampaignClosed(campaign: Partial<Campaign>, activeProfile: B
     status: toClosedStatus(campaign.status),
     rewards: campaign.bonuses.map((title) => ({ title, quantity: campaign.supportersCount })),
     closedAt: new Date().toISOString(),
-  });
+  };
+  if (!isCampaignClosed(event)) return false;
+  // Тот же стор, что у Метронома: приёмка читает событие оттуда, без отдельного ключа localStorage.
+  useAppStore.getState().setPendingHandoff(event);
+  return true;
 }

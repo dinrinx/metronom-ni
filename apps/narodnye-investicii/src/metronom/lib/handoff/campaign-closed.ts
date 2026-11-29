@@ -15,8 +15,6 @@ export type CampaignClosed = {
   closedAt: string;
 };
 
-export const HANDOFF_KEY = "handoff:campaign-closed";
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -35,7 +33,7 @@ function isReward(value: unknown): value is CampaignClosed["rewards"][number] {
   );
 }
 
-function isCampaignClosed(value: unknown): value is CampaignClosed {
+export function isCampaignClosed(value: unknown): value is CampaignClosed {
   if (!isRecord(value)) return false;
 
   return (
@@ -50,35 +48,4 @@ function isCampaignClosed(value: unknown): value is CampaignClosed {
     value.rewards.every(isReward) &&
     typeof value.closedAt === "string"
   );
-}
-
-export function writeHandoff(event: CampaignClosed): boolean {
-  try {
-    if (!isCampaignClosed(event)) return false;
-    localStorage.setItem(HANDOFF_KEY, JSON.stringify(event));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function readHandoff(): CampaignClosed | null {
-  try {
-    const rawEvent = localStorage.getItem(HANDOFF_KEY);
-    if (rawEvent === null) return null;
-
-    const event: unknown = JSON.parse(rawEvent);
-    return isCampaignClosed(event) ? event : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearHandoff(): boolean {
-  try {
-    localStorage.removeItem(HANDOFF_KEY);
-    return true;
-  } catch {
-    return false;
-  }
 }
