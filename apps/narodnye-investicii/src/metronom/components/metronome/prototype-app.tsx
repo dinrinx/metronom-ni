@@ -202,12 +202,13 @@ function useLiveExplanation(
 }
 
 function ProfilePickerScreen({ state, pickProfile }: Pick<ScreenProps, "state" | "pickProfile">) {
+  const setBiz = useDemoStore((store) => store.setBiz);
   return (
     <div className="screen-body profile-screen">
       <div className="screen-hero centered">
         <span className="eyebrow">Демо-режим</span>
-        <h1 className="screen-title">Выбери профиль</h1>
-        <p className="screen-copy profile-screen-copy">Один и тот же Метроном в трёх отраслях. Данные меняются, логика одна.</p>
+        <h1 className="screen-title">Бизнес уже работает?</h1>
+        <p className="screen-copy profile-screen-copy">Выбери работающий бизнес — режим «Ритм». Один и тот же Метроном в трёх отраслях.</p>
       </div>
       <div className="stack gap-md">
         {(Object.keys(INDUSTRY_PROFILES) as IndustryProfileId[]).map((profileId) => {
@@ -217,7 +218,10 @@ function ProfilePickerScreen({ state, pickProfile }: Pick<ScreenProps, "state" |
               key={profileId}
               className={`choice-card ${state.industryProfileId === profileId ? "choice-card-active" : ""}`}
               data-testid={`profile-card-${profileId}`}
-              onClick={() => pickProfile(profileId)}
+              onClick={() => {
+                setBiz({ mode: "rhythm" });
+                pickProfile(profileId);
+              }}
               type="button"
             >
               <IndustryAvatar className="choice-avatar" profileId={profileId} />
@@ -229,6 +233,17 @@ function ProfilePickerScreen({ state, pickProfile }: Pick<ScreenProps, "state" |
             </button>
           );
         })}
+      </div>
+      <div data-testid="start-plan-mode">
+        <MobileButton
+          label="Только запускаюсь — режим «План»"
+          onClick={() => {
+            setBiz({ mode: "plan" });
+            // «План» — экран в другом корневом layout.
+            window.location.assign("/biz/plan");
+          }}
+          variant="light"
+        />
       </div>
       <div className="screen-footer-note">
         <InfoIcon />
@@ -2208,11 +2223,16 @@ export function PrototypeApp() {
 
   // Стартовый экран — Метроном: при первом запуске онбординг, дальше сразу «Сегодня».
   useEffect(() => {
-    if (routeStep === "profile_picker" && state.clarificationApplied) {
+    if (routeStep !== "profile_picker") return;
+    if (state.biz.mode === "plan") {
+      window.location.replace("/biz/plan");
+      return;
+    }
+    if (state.clarificationApplied) {
       dispatchRouteAction({ type: "go_to_step", step: "safe_to_spend", pushHistory: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- срабатывает при входе на стартовый маршрут
-  }, [routeStep, state.clarificationApplied]);
+  }, [routeStep, state.clarificationApplied, state.biz.mode]);
 
   useAutoProcessing(currentStep, state.processingIndex, dispatchRouteAction);
   useLiveExplanation(currentStep, state, dispatch);

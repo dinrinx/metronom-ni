@@ -69,5 +69,5 @@ test("корень открывает Метроном; «главная бан�
   await page.goto("/ni");
   await expect(page).toHaveURL(/\/metronom$/);
   await page.goto("/metronom");
-  await expect(page.getByText("Выбери профиль")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Бизнес уже работает?" })).toBeVisible();
 });

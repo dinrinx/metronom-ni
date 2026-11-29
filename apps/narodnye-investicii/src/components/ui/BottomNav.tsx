@@ -11,7 +11,7 @@ export function BottomNav(props: { active?: NavTab }) {
       <div className="flex w-full max-w-md px-4 py-3">
         {/* Метроном — другой корневой layout: обычная ссылка */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/safe-to-spend" className="text-body font-semibold text-primary" data-testid="back-to-metronom">
+        <a href="/" className="text-body font-semibold text-primary" data-testid="back-to-metronom">
           ‹ Назад в Метроном
         </a>
       </div>

@@ -8,7 +8,7 @@ function CampaignDetail() {
   const params = useParams<{ id: string }>();
   const from = useSearchParams().get("from");
   // Открыт с «Сегодня» Метронома — «Назад» ведёт туда же; из «Целей» — к списку сборов.
-  return <CampaignManage id={params.id} backHref={from === "metronom" ? "/safe-to-spend" : "/ni/campaigns"} />;
+  return <CampaignManage id={params.id} backHref={from === "metronom" ? "/" : "/ni/campaigns"} />;
 }
 
 export default function CampaignDetailPage() {

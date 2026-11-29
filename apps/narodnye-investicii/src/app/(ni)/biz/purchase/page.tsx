@@ -41,7 +41,7 @@ function PurchaseInner() {
   return (
     <BizShell>
       <div className="flex flex-col px-6 py-6">
-        <BackLink href="/safe-to-spend" label="Назад в Метроном" />
+        <BackLink href="/" label="Назад в Метроном" />
         <h1 className="mt-4 text-h1 text-ink">Хочу купить</h1>
         <p className="mt-2 text-body text-text-secondary">Метроном проверит, не опустит ли покупка деньги ниже резерва в ближайшие 30 дней.</p>
         <div className="mt-6 flex flex-col gap-3">

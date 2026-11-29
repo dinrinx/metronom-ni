@@ -59,6 +59,31 @@ test("повторный запуск: онбординг пройден — к�
   await expect(page).toHaveURL(/\/safe-to-spend$/);
 });
 
+test("режим «План»: «Только запускаюсь» → пять полей → «не хватает X ₽ к дате Y» → «Как закрыть» → варианты; повторный запуск открывает «План»", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("start-plan-mode").getByRole("button").click();
+  await expect(page).toHaveURL(/\/biz\/plan$/);
+  await page.getByRole("button", { name: "Построить прогноз" }).click();
+  await expect(page.getByTestId("plan-gap")).toContainText(/До запуска не хватает .+ к /);
+
+  await page.getByRole("button", { name: "Как закрыть" }).click();
+  await expect(page).toHaveURL(/\/biz\/purchase\?amount=180000/);
+  await page.getByPlaceholder("Поставщик").fill("ООО «Мебель-Старт»");
+  await page.getByRole("button", { name: "Проверить трату" }).click();
+  await expect(page.getByTestId("purchase-result")).toContainText("Предзаказ у своих клиентов");
+
+  // «Назад в Метроном» и повторный запуск возвращают на «Сегодня» режима «План».
+  await page.getByRole("link", { name: "Назад" }).click();
+  await expect(page).toHaveURL(/\/biz\/plan$/);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/biz\/plan$/);
+  await expect(page.getByTestId("plan-gap")).toBeVisible();
+
+  // Переход в «Ритм» — обратно к онбордингу Метронома.
+  await page.getByRole("button", { name: /перейти в «Ритм»/ }).click();
+  await expect(page).toHaveURL(/\/metronom$/);
+});
+
 test("бэкер может вернуть деньги до погашения, пока сбор идёт", async ({ page }) => {
   await page.goto("/backer");
   await page.getByRole("link", { name: /Летняя веранда/ }).click();
