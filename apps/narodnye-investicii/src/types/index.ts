@@ -2,28 +2,6 @@ export type IndustryId = "beauty" | "horeca" | "retail";
 
 export type RiskLevel = "low" | "medium" | "high";
 
-export interface Donor {
-  name: string;
-  amount: number;
-}
-
-export type CampaignType = "first" | "stability" | "crisis";
-export type CampaignStatus = "активна" | "реализовано" | "перевыполнена" | "не хватило" | "закрыта";
-
-export interface Campaign {
-  id: string;
-  type: CampaignType;
-  title: string;
-  goal: string;
-  goalAmount: number;
-  raisedPercent: number;
-  supportersCount: number;
-  donors: Donor[];
-  bonuses: string[];
-  status: CampaignStatus;
-  createdAt: string;
-}
-
 export interface StabilityFundEntry {
   vendor: string;
   amount: number;
@@ -74,7 +52,6 @@ export interface BusinessProfile {
   stabilityFund: number;
   stabilityFundHistory: StabilityFundEntry[];
   trustRating: TrustRating;
-  campaigns: Campaign[];
   lastTransaction: LastTransaction;
   sandboxResult: SandboxResult | null;
   sandboxInputs: SandboxInputs | null;

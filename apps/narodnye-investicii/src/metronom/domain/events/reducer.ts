@@ -4,7 +4,6 @@ import type {
   DemoState,
   DemoStepId,
   IndustryProfileId,
-  Obligation,
   ProposedAction,
   ReserveMode,
   SourceRef,
@@ -14,7 +13,7 @@ import { createEnvelopes, createInitialState, DEMO_NOW } from "@m/lib/demo/fixtu
 import { authorizeAction } from "@m/domain/policy/authorize-action";
 import { buildTemplateExplanation } from "@m/lib/llm/template";
 import { INDUSTRY_PROFILES } from "@m/lib/industry/profiles";
-import { mergeBackerObligation, sumConfirmed } from "@m/lib/handoff/applyCampaignClosed";
+import { applyCollectLedger, type CollectLedger } from "@m/domain/collect/envelopes";
 
 export type DemoAction =
   | { type: "select_profile"; profileId: IndustryProfileId }
@@ -35,7 +34,7 @@ export type DemoAction =
   | { type: "save_reserve_format" }
   | { type: "confirm_transfer" }
   | { type: "set_llm_explanation"; text: string; source: "template" | "llm" }
-  | { type: "apply_campaign_handoff"; campaignTitle: string; obligations: Obligation[] }
+  | { type: "apply_campaign_handoff"; campaignTitle: string; ledger: CollectLedger }
   | { type: "show_toast"; message: string | null }
   | { type: "reset_demo" };
 
@@ -394,33 +393,19 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
         llmExplanationSource: action.source,
       };
     case "apply_campaign_handoff": {
-      const backersTotal = sumConfirmed(action.obligations);
+      // Один реестр: конверты «Награды бэкерам» и «Налог со сбора» берутся из модуля «Сбор» (SPEC 2.5).
       const recalculated = recalculateState(
-        {
-          ...state,
-          obligations: mergeBackerObligation(state.obligations, action.obligations),
-          campaignCommittedSlice: backersTotal,
-          envelopes: state.envelopes.map((envelope) =>
-            envelope.id === "env_backers"
-              ? { ...envelope, targetAmount: backersTotal, protectedAmount: backersTotal, statusLabel: "Обеспечен" }
-              : envelope,
-          ),
-        },
-        `Принят закрытый сбор «${action.campaignTitle}»`,
+        applyCollectLedger(state, action.ledger),
+        `Принят сбор «${action.campaignTitle}»`,
       );
 
       return pushStep(
         {
           ...recalculated,
-          envelopes: recalculated.envelopes.map((envelope) =>
-            envelope.id === "env_free"
-              ? { ...envelope, targetAmount: recalculated.safeToSpend, protectedAmount: recalculated.safeToSpend }
-              : envelope,
-          ),
           auditTrail: addAudit(
             recalculated,
-            "Принят закрытый сбор",
-            `Сбор «${action.campaignTitle}»: под награды бэкерам зарезервировано ${backersTotal} ₽.`,
+            "Принят сбор",
+            `Сбор «${action.campaignTitle}»: под награды бэкерам ${action.ledger.rewards.amount} ₽, налог со сбора ${action.ledger.tax.amount} ₽.`,
           ),
         },
         "safe_to_spend",

@@ -8,13 +8,14 @@ import type { DemoState, IndustryProfileId } from "@m/domain/types";
 import { demoReducer, recalculateState, type DemoAction } from "@m/domain/events/reducer";
 import { createInitialState } from "@m/lib/demo/fixtures";
 import {
-  EMPTY_COLLECT_STATE,
   applyCampaignCommand,
+  createCampaign,
+  type NewCampaign,
   type CampaignCommand,
   type CollectState,
 } from "@m/domain/collect/campaign";
-import { buildCampaignLedger, upsertCampaignLedger, type TaxSettings } from "@m/domain/collect/envelopes";
-import type { CampaignClosed } from "@m/lib/handoff/campaign-closed";
+import { applyCollectLedger, buildCollectLedger, type TaxSettings } from "@m/domain/collect/envelopes";
+import { COLLECT_SEED } from "@m/lib/demo/collect-seed";
 import { initialAppState } from "@/lib/mockData";
 import { niReducer, type Action as NiAction } from "@/state/niReducer";
 import type { AppState } from "@/types";
@@ -24,12 +25,14 @@ const STORE_VERSION = 1;
 /** Ключи до объединения сторов — удаляются при первом запуске. */
 const LEGACY_KEYS = ["metronome-demo-state", "kontur-doveria-state", "handoff:campaign-closed"];
 
+export type PendingHandoff = { campaignId: string; profileId: IndustryProfileId };
+
 type AppData = DemoState & {
   ni: AppState;
   collect: CollectState;
   taxSettings: TaxSettings;
-  /** Закрытый сбор, ожидающий приёмки в Метрономе (раньше передавался через отдельный ключ localStorage). */
-  pendingHandoff: CampaignClosed | null;
+  /** Сбор, который автор открыл в Метрономе (раньше передавался через отдельный ключ localStorage). */
+  pendingHandoff: PendingHandoff | null;
 };
 
 export type AppStore = AppData & {
@@ -38,7 +41,9 @@ export type AppStore = AppData & {
   niDispatch: (action: NiAction) => void;
   /** Команда автомату сбора; при взносах ядро пересчитывает конверты «Награды бэкерам» и «Налог со сбора». */
   collectCommand: (campaignId: string, command: CampaignCommand, meta?: { commandId: string; at: string }) => string | null;
-  setPendingHandoff: (event: CampaignClosed) => void;
+  /** Черновик сбора (draft) через автомат. */
+  collectCreate: (campaign: NewCampaign) => string | null;
+  setPendingHandoff: (event: PendingHandoff) => void;
   clearPendingHandoff: () => void;
 };
 
@@ -46,19 +51,22 @@ function initialData(profileId: IndustryProfileId = "horeca"): AppData {
   return {
     ...createInitialState(profileId),
     ni: initialAppState,
-    collect: EMPTY_COLLECT_STATE,
+    collect: COLLECT_SEED,
     taxSettings: { regime: "usn6" },
     pendingHandoff: null,
   };
 }
 
-/** Переносит записи сбора в ядро Метронома и пересчитывает Safe-to-Spend. */
-export function syncCampaignIntoCore<T extends DemoState>(core: T, collect: CollectState, campaignId: string, tax: TaxSettings): T {
-  const campaign = collect.campaigns[campaignId];
-  if (!campaign) return core;
-  const entries = buildCampaignLedger(campaign, Object.values(collect.vouchers), tax);
-  const merged = upsertCampaignLedger(core, campaignId, entries);
-  return { ...merged, ...recalculateState(merged, `Сбор «${campaign.title}»: конверты пересчитаны`) };
+/** Реестр сборов бизнеса для ядра Метронома. */
+export function tenantLedger(collect: CollectState, tenantId: string, tax: TaxSettings) {
+  const campaigns = Object.values(collect.campaigns).filter((campaign) => campaign.tenantId === tenantId);
+  return buildCollectLedger(campaigns, Object.values(collect.vouchers), tax);
+}
+
+/** Переносит конверты сборов бизнеса в ядро Метронома и пересчитывает Safe-to-Spend. */
+export function syncTenantIntoCore<T extends DemoState>(core: T, collect: CollectState, tenantId: string, tax: TaxSettings): T {
+  const merged = applyCollectLedger(core, tenantLedger(collect, tenantId, tax));
+  return { ...merged, ...recalculateState(merged, "Взносы сбора: конверты пересчитаны") };
 }
 
 function newCommandMeta() {
@@ -77,7 +85,18 @@ export const useAppStore = create<AppStore>()(
         const state = get();
         const result = applyCampaignCommand(state.collect, campaignId, command, meta);
         if (result.state === state.collect) return result.error;
-        set(syncCampaignIntoCore({ ...state, collect: result.state }, result.state, campaignId, state.taxSettings));
+        const tenantId = result.state.campaigns[campaignId]?.tenantId;
+        // Ядро Метронома открыто на одном бизнесе: конверты пересчитываются, если взнос пришёл в его сбор.
+        set(
+          tenantId === state.industryProfileId
+            ? syncTenantIntoCore({ ...state, collect: result.state }, result.state, tenantId, state.taxSettings)
+            : { collect: result.state },
+        );
+        return result.error;
+      },
+      collectCreate: (campaign) => {
+        const result = createCampaign(get().collect, campaign, newCommandMeta());
+        if (result.error === null) set({ collect: result.state });
         return result.error;
       },
       setPendingHandoff: (event) => set({ pendingHandoff: event }),

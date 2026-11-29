@@ -1,5 +1,5 @@
 // Чистый редьюсер зоны «Народный предзаказ» (без React). Хранится в общем сторе src/state/appStore.ts.
-import type { AppState, BusinessProfile, Campaign, IndustryId, SandboxInputs, SandboxResult } from "@/types";
+import type { AppState, BusinessProfile, IndustryId, SandboxInputs, SandboxResult } from "@/types";
 
 export type Action =
   | { type: "HYDRATE"; state: AppState }
@@ -9,9 +9,7 @@ export type Action =
   | { type: "COMPLETE_ONBOARDING" }
   | { type: "UPDATE_ACTIVE_PROFILE"; patch: Partial<BusinessProfile> }
   | { type: "SET_SANDBOX_INPUTS"; patch: Partial<SandboxInputs> }
-  | { type: "SET_SANDBOX_RESULT"; result: SandboxResult }
-  | { type: "ADD_CAMPAIGN"; campaign: Campaign }
-  | { type: "UPDATE_CAMPAIGN"; id: string; patch: Partial<Campaign> };
+  | { type: "SET_SANDBOX_RESULT"; result: SandboxResult };
 
 export function niReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -60,29 +58,6 @@ export function niReducer(state: AppState, action: Action): AppState {
         profiles: {
           ...state.profiles,
           [state.activeProfileId]: { ...profile, sandboxResult: action.result },
-        },
-      };
-    }
-    case "ADD_CAMPAIGN": {
-      const profile = state.profiles[state.activeProfileId];
-      return {
-        ...state,
-        profiles: {
-          ...state.profiles,
-          [state.activeProfileId]: { ...profile, campaigns: [action.campaign, ...profile.campaigns] },
-        },
-      };
-    }
-    case "UPDATE_CAMPAIGN": {
-      const profile = state.profiles[state.activeProfileId];
-      return {
-        ...state,
-        profiles: {
-          ...state.profiles,
-          [state.activeProfileId]: {
-            ...profile,
-            campaigns: profile.campaigns.map((c) => (c.id === action.id ? { ...c, ...action.patch } : c)),
-          },
         },
       };
     }

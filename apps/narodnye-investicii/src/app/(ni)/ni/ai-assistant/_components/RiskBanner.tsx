@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FEATURE_RECOVERY_CAMPAIGN } from "@/lib/featureFlags";
 
 export function RiskBanner({ daysAway, advice }: { daysAway: number | null; advice: string | null }) {
   if (daysAway === null) {
@@ -24,9 +25,11 @@ export function RiskBanner({ daysAway, advice }: { daysAway: number | null; advi
         </div>
       </div>
       {advice && <p className="mt-3 text-body text-text-secondary">{advice}</p>}
+      {FEATURE_RECOVERY_CAMPAIGN && (
       <Link href="/ni/crisis" className="mt-3 inline-block text-caption font-semibold text-danger underline underline-offset-4">
         Посмотреть рекомендацию →
       </Link>
+      )}
     </div>
   );
 }

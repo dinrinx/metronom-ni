@@ -1,24 +1,22 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { formatRub } from "@/lib/format";
-import type { BusinessProfile } from "@/types";
 import type { StrategyAnswers } from "./StrategyFormScreen";
 
 type Tab = "donor" | "monitor";
 export type CrisisOutcome = "success" | "overdraft" | "closure";
 
 interface Props {
-  profile: BusinessProfile;
+  pastDonors: { name: string; amount: number }[];
   answers: StrategyAnswers;
   raisedPercent: number;
   onChooseOutcome: (outcome: CrisisOutcome) => void;
 }
 
-export function DonorMonitorScreen({ profile, answers, raisedPercent, onChooseOutcome }: Props) {
+export function DonorMonitorScreen({ pastDonors, answers, raisedPercent, onChooseOutcome }: Props) {
   const [tab, setTab] = useState<Tab>("donor");
   const amount = Number(answers.amount.replace(/\s/g, "")) || 0;
   const raised = Math.round((amount * raisedPercent) / 100);
-  const pastDonors = profile.campaigns.flatMap((c) => c.donors).slice(0, 3);
 
   return (
     <div className="flex flex-col px-6 py-8">

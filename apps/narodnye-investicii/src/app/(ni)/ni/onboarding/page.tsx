@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { recommendedTariffId } from "@/lib/tariffs";
 import { useAppState } from "@/state/AppStateContext";
-import type { BusinessProfile, Campaign } from "@/types";
+import type { BusinessProfile } from "@/types";
 import { FinalScreen } from "./_components/FinalScreen";
 import { IdentificationScreen } from "./_components/IdentificationScreen";
 import { PhoneAuthScreen } from "./_components/PhoneAuthScreen";
@@ -26,21 +26,6 @@ export default function OnboardingPage() {
   function finishOnboarding() {
     dispatch({ type: "UPDATE_ACTIVE_PROFILE", patch: { legalForm } });
 
-    const amount = activeProfile.sandboxResult?.recommendedAmount ?? 100000;
-    const campaign: Campaign = {
-      id: `${activeProfile.id}-first-${Date.now()}`,
-      type: "first",
-      title: `Старт для «${activeProfile.industryLabel}»`,
-      goal: "Запуск бизнеса по расчёту из песочницы",
-      goalAmount: amount,
-      raisedPercent: 0,
-      supportersCount: 0,
-      donors: [],
-      bonuses: ["Скидка донатерам на первые услуги", "Ранний доступ"],
-      status: "активна",
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    dispatch({ type: "ADD_CAMPAIGN", campaign });
     dispatch({ type: "COMPLETE_ONBOARDING" });
     setStage("final");
   }

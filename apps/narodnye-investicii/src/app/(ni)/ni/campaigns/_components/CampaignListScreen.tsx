@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { formatRub } from "@/lib/format";
 import type { BusinessProfile } from "@/types";
+import type { Campaign } from "@m/domain/collect/types";
 import { CampaignCard } from "./CampaignCard";
 
 interface Props {
   profile: BusinessProfile;
+  campaigns: Campaign[];
   onOpenLastPayment: () => void;
   onOpenFund: () => void;
-  onNewStability: () => void;
 }
 
-export function CampaignListScreen({ profile, onOpenLastPayment, onOpenFund, onNewStability }: Props) {
+export function CampaignListScreen({ profile, campaigns, onOpenLastPayment, onOpenFund }: Props) {
   return (
     <div className="flex flex-col px-6 py-6">
       <div className="flex items-center justify-between">
@@ -27,7 +27,8 @@ export function CampaignListScreen({ profile, onOpenLastPayment, onOpenFund, onN
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
-        {profile.campaigns.map((c) => (
+        {campaigns.length === 0 && <p className="text-body text-text-secondary">Сборов пока нет</p>}
+        {campaigns.map((c) => (
           <Link key={c.id} href={`/ni/campaigns/${c.id}`}>
             <CampaignCard campaign={c} />
           </Link>
@@ -54,11 +55,6 @@ export function CampaignListScreen({ profile, onOpenLastPayment, onOpenFund, onN
         </Card>
       </button>
 
-      <div className="mt-6">
-        <Button fullWidth variant="secondary" onClick={onNewStability}>
-          Запустить сбор «на устойчивость»
-        </Button>
-      </div>
     </div>
   );
 }

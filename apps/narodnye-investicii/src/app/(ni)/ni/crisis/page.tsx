@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAppState } from "@/state/AppStateContext";
-import type { Campaign } from "@/types";
+import { FEATURE_RECOVERY_CAMPAIGN } from "@/lib/featureFlags";
 import { AltCreditUnlockScreen } from "./_components/AltCreditUnlockScreen";
 import { ClosureScreen } from "./_components/ClosureScreen";
 import { DonorMonitorScreen, type CrisisOutcome } from "./_components/DonorMonitorScreen";
@@ -34,41 +34,36 @@ type Stage =
 const EMPTY_ANSWERS: StrategyAnswers = { whatHappened: "", mistakes: "", changed: "", amount: "", amountFor: "" };
 
 export default function CrisisPage() {
+  if (!FEATURE_RECOVERY_CAMPAIGN) notFound();
+  return <CrisisFlow />;
+}
+
+function CrisisFlow() {
   const router = useRouter();
-  const { dispatch, activeProfile } = useAppState();
+  const { dispatch, activeProfile, campaigns, collect } = useAppState();
   const [stage, setStage] = useState<Stage>("notice");
   const [strategyStep, setStrategyStep] = useState(0);
   const [answers, setAnswers] = useState<StrategyAnswers>(EMPTY_ANSWERS);
-  const [campaignId, setCampaignId] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<CrisisOutcome | null>(null);
 
-  const pastCampaign = activeProfile.campaigns.find((c) => c.type === "first");
+  const past = campaigns.find((c) => c.state === "fulfilled");
+  const pastCampaign = past
+    ? { title: past.title, goalAmount: past.goalAmount, createdAt: collect.audit.find((e) => e.entityId === past.id)?.at.slice(0, 10) ?? past.deadline }
+    : undefined;
+  const pastDonors = campaigns
+    .flatMap((c) => c.contributions)
+    .slice(0, 3)
+    .map((c, i) => ({ name: `Бэкер №${i + 1}`, amount: c.amount }));
   const overdraftLimit = Math.max(50000, Math.round((activeProfile.accountBalance * 0.4) / 10000) * 10000);
 
   function publishCrisisCampaign() {
-    const amount = Number(answers.amount.replace(/\s/g, "")) || 0;
-    const campaign: Campaign = {
-      id: `${activeProfile.id}-crisis-${Date.now()}`,
-      type: "crisis",
-      title: answers.amountFor,
-      goal: answers.whatHappened,
-      goalAmount: amount,
-      raisedPercent: 54,
-      supportersCount: Math.max(1, Math.round(activeProfile.campaigns.reduce((n, c) => n + c.supportersCount, 0) / 2)),
-      donors: [],
-      bonuses: [],
-      status: "активна",
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    dispatch({ type: "ADD_CAMPAIGN", campaign });
-    setCampaignId(campaign.id);
+    // Сбор этого типа вне скоупа (SPEC 6): сценарий показывается только при включённом флаге и в реестр не пишется.
     setStage("monitor");
   }
 
   function handleOutcome(chosen: CrisisOutcome) {
     setOutcome(chosen);
     if (chosen === "success") {
-      if (campaignId) dispatch({ type: "UPDATE_CAMPAIGN", id: campaignId, patch: { status: "реализовано", raisedPercent: 100 } });
       setStage("success-plan");
     } else {
       setStage("transition");
@@ -80,7 +75,6 @@ export default function CrisisPage() {
       type: "UPDATE_ACTIVE_PROFILE",
       patch: { hasOverdraft: true, accountBalance: activeProfile.accountBalance + overdraftLimit },
     });
-    if (campaignId) dispatch({ type: "UPDATE_CAMPAIGN", id: campaignId, patch: { status: "не хватило" } });
     if (outcome === "overdraft") {
       setStage("overdraft-confirmed");
     } else {
@@ -89,7 +83,6 @@ export default function CrisisPage() {
   }
 
   function finalizeClosure() {
-    if (campaignId) dispatch({ type: "UPDATE_CAMPAIGN", id: campaignId, patch: { status: "закрыта" } });
     dispatch({ type: "UPDATE_ACTIVE_PROFILE", patch: { legalStatusLabel: "Закрыт" } });
     setStage("what-saved");
   }
@@ -122,7 +115,7 @@ export default function CrisisPage() {
         )}
 
         {stage === "monitor" && (
-          <DonorMonitorScreen profile={activeProfile} answers={answers} raisedPercent={54} onChooseOutcome={handleOutcome} />
+          <DonorMonitorScreen pastDonors={pastDonors} answers={answers} raisedPercent={54} onChooseOutcome={handleOutcome} />
         )}
 
         {stage === "success-plan" && <SuccessScreen onNext={() => setStage("alt-credit")} />}

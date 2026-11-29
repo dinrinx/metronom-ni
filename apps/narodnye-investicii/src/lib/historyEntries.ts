@@ -1,4 +1,5 @@
 import type { BusinessProfile } from "@/types";
+import type { Campaign } from "@m/domain/collect/types";
 
 export type HistoryEntryKind = "donation" | "payment" | "fund-payout";
 
@@ -12,18 +13,18 @@ export interface HistoryEntry {
   campaignId: string | null;
 }
 
-export function buildHistoryEntries(profile: BusinessProfile): HistoryEntry[] {
+export function buildHistoryEntries(profile: BusinessProfile, campaigns: Campaign[]): HistoryEntry[] {
   const entries: HistoryEntry[] = [];
 
-  for (const campaign of profile.campaigns) {
-    campaign.donors.forEach((donor, i) => {
+  for (const campaign of campaigns) {
+    campaign.contributions.slice(0, 5).forEach((contribution, i) => {
       entries.push({
-        id: `${campaign.id}-donor-${i}`,
+        id: contribution.id,
         kind: "donation",
-        title: `${donor.name} поддержал(а) сбор`,
+        title: contribution.refunded ? `Взнос бэкера №${i + 1} возвращён` : `Бэкер №${i + 1} поддержал(а) сбор`,
         subtitle: campaign.title,
-        amount: donor.amount,
-        date: campaign.createdAt,
+        amount: contribution.amount,
+        date: contribution.at.slice(0, 10),
         campaignId: campaign.id,
       });
     });

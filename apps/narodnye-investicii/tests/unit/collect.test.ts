@@ -6,7 +6,7 @@ import {
   type CampaignCommand,
   type CollectState,
 } from "@m/domain/collect/campaign";
-import { buildCampaignLedger, REWARDS_ENVELOPE_TITLE, TAX_ENVELOPE_TITLE } from "@m/domain/collect/envelopes";
+import { buildCollectLedger, REWARDS_ENVELOPE_TITLE, TAX_ENVELOPE_TITLE } from "@m/domain/collect/envelopes";
 import { evaluatePolicy } from "@m/domain/policy/engine";
 import { redeemVoucher, showVoucherQr } from "@m/domain/collect/voucher";
 
@@ -165,8 +165,8 @@ describe("Ваучер и конверты (SPEC 2.4, 2.5)", () => {
     state = run(state, { type: "contribute", contributionId: "k1", backerId: "b1", amount: 1_500 }).state;
     const voucher = state.vouchers["k1:v1"]!;
 
-    const ledgerBefore = buildCampaignLedger(state.campaigns.c1!, Object.values(state.vouchers), { regime: "usn6" });
-    expect(ledgerBefore.envelopes.map((e) => [e.title, e.targetAmount])).toEqual([[REWARDS_ENVELOPE_TITLE, 600], [TAX_ENVELOPE_TITLE, 90]]);
+    const ledgerBefore = buildCollectLedger([state.campaigns.c1!], Object.values(state.vouchers), { regime: "usn6" });
+    expect([ledgerBefore.rewards.amount, ledgerBefore.tax.amount]).toEqual([600, 90]);
 
     const first = showVoucherQr(voucher, { backerId: "b1", now: "2026-08-10T10:00:00.000Z", nonce: "n1" });
     const second = first.ok ? showVoucherQr(first.value.voucher, { backerId: "b1", now: "2026-08-10T10:01:00.000Z", nonce: "n2" }) : first;
@@ -181,26 +181,41 @@ describe("Ваучер и конверты (SPEC 2.4, 2.5)", () => {
     expect(redeemed.value).toMatchObject({ state: "redeemed", acquiringTxId: "acq_1", compensation: { amount: 300 } });
     expect(redeemVoucher(redeemed.value, second.value.payload, { now: "2026-08-10T10:03:30.000Z", acquiringTxId: "acq_2" }).ok).toBe(false);
 
-    const ledgerAfter = buildCampaignLedger(state.campaigns.c1!, [redeemed.value], { regime: "usn6" });
-    expect(ledgerAfter.envelopes[0]?.targetAmount).toBe(0);
+    const ledgerAfter = buildCollectLedger([state.campaigns.c1!], [redeemed.value], { regime: "usn6" });
+    expect(ledgerAfter.rewards.amount).toBe(0);
     expect(ledgerAfter.cashEvents).toEqual([expect.objectContaining({ amount: 300, kind: "forecast" })]);
+  });
+});
+
+describe("Сид-сборы (SPEC 4.4)", () => {
+  it("есть активный, завершённый и на паузе; все построены автоматом", async () => {
+    const { COLLECT_SEED } = await import("@m/lib/demo/collect-seed");
+    const states = Object.values(COLLECT_SEED.campaigns).map((c) => [c.id, c.state]);
+    expect(states).toEqual([
+      ["horeca-espresso", "goal_reached"],
+      ["horeca-terrace", "active"],
+      ["beauty-manicure", "fulfilled"],
+      ["retail-hoodies", "paused"],
+    ]);
   });
 });
 
 describe("Сбор → ядро Метронома (SPEC 2.5)", () => {
   it("взнос создаёт конверты «Награды бэкерам» и «Налог со сбора» и уменьшает Safe-to-Spend", async () => {
-    const { syncCampaignIntoCore } = await import("@/state/appStore");
+    const { syncTenantIntoCore } = await import("@/state/appStore");
     const { createInitialState } = await import("@m/lib/demo/fixtures");
     let collect = activeCampaign();
+    collect = { ...collect, campaigns: { c1: { ...collect.campaigns.c1!, tenantId: "horeca" } } };
     collect = run(collect, { type: "contribute", contributionId: "k1", backerId: "b1", amount: 3_000 }).state;
 
     const before = createInitialState("horeca");
-    const after = syncCampaignIntoCore(before, collect, "c1", { regime: "usn6" });
+    const after = syncTenantIntoCore(before, collect, "horeca", { regime: "usn6" });
     const titles = after.envelopes.map((e) => e.title);
     expect(titles).toContain(REWARDS_ENVELOPE_TITLE);
     expect(titles).toContain(TAX_ENVELOPE_TITLE);
-    // 2 ваучера × 600 ₽ себестоимости + 6% от 3 000 ₽.
-    expect(before.safeToSpend - after.safeToSpend).toBe(1_200 + 180);
-    expect(syncCampaignIntoCore(after, collect, "c1", { regime: "usn6" }).envelopes).toHaveLength(after.envelopes.length);
+    // Награды бэкерам заменяют прежнее обязательство «backers»: 2 ваучера × 600 ₽ + налог 6% от 3 000 ₽.
+    const oldBackers = before.obligations.find((o) => o.id === "backers")?.amount ?? 0;
+    expect(after.committedTotal - before.committedTotal).toBe(1_200 - oldBackers + 180);
+    expect(syncTenantIntoCore(after, collect, "horeca", { regime: "usn6" }).envelopes).toEqual(after.envelopes);
   });
 });

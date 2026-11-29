@@ -22,25 +22,6 @@ const beauty: BusinessProfile = {
     productsConnected: 2,
     productsTotal: 5,
   },
-  campaigns: [
-    {
-      id: "beauty-campaign-1",
-      type: "first",
-      title: "Кресло и лампа для студии",
-      goal: "Обновить рабочее место мастера",
-      goalAmount: 45000,
-      raisedPercent: 100,
-      supportersCount: 3,
-      donors: [
-        { name: "Мария К.", amount: 2400 },
-        { name: "Дмитрий П.", amount: 1800 },
-        { name: "Света В.", amount: 3000 },
-      ],
-      bonuses: ["Скидка 15% на услуги", "Ранний доступ к записи"],
-      status: "реализовано",
-      createdAt: "2026-04-02",
-    },
-  ],
   lastTransaction: {
     amount: 2400,
     discountPercent: 15,
@@ -81,24 +62,6 @@ const horeca: BusinessProfile = {
     productsConnected: 2,
     productsTotal: 5,
   },
-  campaigns: [
-    {
-      id: "horeca-campaign-1",
-      type: "first",
-      title: "Абонемент на 100 обедов по цене 80",
-      goal: "Расширить меню фудтрака",
-      goalAmount: 60000,
-      raisedPercent: 82,
-      supportersCount: 2,
-      donors: [
-        { name: "Олег С.", amount: 1600 },
-        { name: "Карина Р.", amount: 2000 },
-      ],
-      bonuses: ["Скидка 20% на первый обед", "Промокод на второй абонемент"],
-      status: "активна",
-      createdAt: "2026-06-05",
-    },
-  ],
   lastTransaction: {
     amount: 1200,
     discountPercent: 20,
@@ -139,26 +102,6 @@ const retail: BusinessProfile = {
     productsConnected: 2,
     productsTotal: 5,
   },
-  campaigns: [
-    {
-      id: "retail-campaign-1",
-      type: "first",
-      title: "Тест спроса: предзаказ первой партии худи",
-      goal: "Проверить спрос перед производством партии",
-      goalAmount: 80000,
-      raisedPercent: 130,
-      supportersCount: 4,
-      donors: [
-        { name: "Юля М.", amount: 3500 },
-        { name: "Артём Б.", amount: 5000 },
-        { name: "Полина Д.", amount: 1500 },
-        { name: "Игорь Т.", amount: 2200 },
-      ],
-      bonuses: ["Скидка 10% на первый заказ", "Худи с промокодом донатера"],
-      status: "перевыполнена",
-      createdAt: "2026-06-28",
-    },
-  ],
   lastTransaction: {
     amount: 3500,
     discountPercent: 10,

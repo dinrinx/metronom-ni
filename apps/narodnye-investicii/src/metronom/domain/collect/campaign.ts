@@ -350,7 +350,9 @@ function commit(state: CollectState, tx: Tx, commandId: string): CollectState {
   };
 }
 
-export function createCampaign(state: CollectState, campaign: Omit<Campaign, "state" | "publishedFingerprint" | "pauseReasons" | "pausedFrom" | "contributions" | "complaints" | "amlFlag">, meta: CommandMeta): CommandResult {
+export type NewCampaign = Omit<Campaign, "state" | "publishedFingerprint" | "pauseReasons" | "pausedFrom" | "contributions" | "complaints" | "amlFlag">;
+
+export function createCampaign(state: CollectState, campaign: NewCampaign, meta: CommandMeta): CommandResult {
   if (state.processedCommandIds.includes(meta.commandId)) return { state, error: null };
   if (state.campaigns[campaign.id]) return { state, error: "Сбор с таким id уже есть." };
   const draft: Campaign = {

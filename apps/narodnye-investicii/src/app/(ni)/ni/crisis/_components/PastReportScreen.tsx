@@ -1,14 +1,13 @@
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { formatDate, formatRub } from "@/lib/format";
-import type { Campaign } from "@/types";
 
 export function PastReportScreen({
   pastCampaign,
   onNext,
   onBack,
 }: {
-  pastCampaign: Campaign | undefined;
+  pastCampaign: { title: string; goalAmount: number; createdAt: string } | undefined;
   onNext: () => void;
   onBack: () => void;
 }) {

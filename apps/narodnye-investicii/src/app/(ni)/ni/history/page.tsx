@@ -14,8 +14,8 @@ const KIND_ICON: Record<HistoryEntryKind, string> = {
 };
 
 export default function HistoryPage() {
-  const { activeProfile } = useAppState();
-  const entries = buildHistoryEntries(activeProfile);
+  const { activeProfile, campaigns } = useAppState();
+  const entries = buildHistoryEntries(activeProfile, campaigns);
 
   return (
     <div className="flex justify-center bg-surface">
