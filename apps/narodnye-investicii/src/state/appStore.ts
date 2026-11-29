@@ -8,24 +8,34 @@ import type { DemoState, IndustryProfileId } from "@m/domain/types";
 import { demoReducer, recalculateState, type DemoAction } from "@m/domain/events/reducer";
 import { createInitialState } from "@m/lib/demo/fixtures";
 import {
+  addReview,
   applyCampaignCommand,
   createCampaign,
+  updateVoucher,
   type NewCampaign,
   type CampaignCommand,
   type CollectState,
 } from "@m/domain/collect/campaign";
 import { applyCollectLedger, buildCollectLedger, type TaxSettings } from "@m/domain/collect/envelopes";
 import { COLLECT_SEED } from "@m/lib/demo/collect-seed";
+import { redeemVoucher, showVoucherQr, type QrPayload } from "@m/domain/collect/voucher";
+import type { PlanInputs } from "@m/domain/planning/plan-mode";
 import { initialAppState } from "@/lib/mockData";
 import { niReducer, type Action as NiAction } from "@/state/niReducer";
 import type { AppState } from "@/types";
 
 export const APP_STORAGE_KEY = "metronom-app";
-const STORE_VERSION = 1;
+const STORE_VERSION = 2;
 /** Ключи до объединения сторов — удаляются при первом запуске. */
 const LEGACY_KEYS = ["metronome-demo-state", "kontur-doveria-state", "handoff:campaign-closed"];
 
 export type PendingHandoff = { campaignId: string; profileId: IndustryProfileId };
+
+/** Режим Метронома (SPEC 2.1): «Ритм» — бизнес работает, «План» — только запускается. */
+export type BizState = { mode: "rhythm" | "plan" | null; plan: PlanInputs | null };
+
+/** Демо-бэкер в ВТБ Онлайн (синтетический). */
+export const DEMO_BACKER_ID = "backer_me";
 
 type AppData = DemoState & {
   ni: AppState;
@@ -33,6 +43,7 @@ type AppData = DemoState & {
   taxSettings: TaxSettings;
   /** Сбор, который автор открыл в Метрономе (раньше передавался через отдельный ключ localStorage). */
   pendingHandoff: PendingHandoff | null;
+  biz: BizState;
 };
 
 export type AppStore = AppData & {
@@ -44,6 +55,12 @@ export type AppStore = AppData & {
   /** Черновик сбора (draft) через автомат. */
   collectCreate: (campaign: NewCampaign) => string | null;
   setPendingHandoff: (event: PendingHandoff) => void;
+  setBiz: (patch: Partial<BizState>) => void;
+  /** Бэкер открывает QR: каждый показ — новый одноразовый код на 5 минут. */
+  backerShowQr: (voucherId: string) => QrPayload | string;
+  /** Касса партнёра считывает QR (демо): погашение через эквайринг ВТБ, конверт «Награды бэкерам» уменьшается. */
+  cashierRedeem: (voucherId: string, payload: QrPayload) => string | null;
+  backerReview: (voucherId: string, text: string) => string | null;
   clearPendingHandoff: () => void;
 };
 
@@ -54,6 +71,7 @@ function initialData(profileId: IndustryProfileId = "horeca"): AppData {
     collect: COLLECT_SEED,
     taxSettings: { regime: "usn6" },
     pendingHandoff: null,
+    biz: { mode: null, plan: null },
   };
 }
 
@@ -100,6 +118,37 @@ export const useAppStore = create<AppStore>()(
         return result.error;
       },
       setPendingHandoff: (event) => set({ pendingHandoff: event }),
+      setBiz: (patch) => set((state) => ({ biz: { ...state.biz, ...patch } })),
+      backerShowQr: (voucherId) => {
+        const state = get();
+        const voucher = state.collect.vouchers[voucherId];
+        if (!voucher) return "Ваучер не найден.";
+        const meta = newCommandMeta();
+        const shown = showVoucherQr(voucher, { backerId: DEMO_BACKER_ID, now: meta.at, nonce: crypto.randomUUID() });
+        if (!shown.ok) return shown.error;
+        set({ collect: updateVoucher(state.collect, shown.value.voucher, "qr_shown", meta) });
+        return shown.value.payload;
+      },
+      cashierRedeem: (voucherId, payload) => {
+        const state = get();
+        const voucher = state.collect.vouchers[voucherId];
+        if (!voucher) return "Ваучер не найден.";
+        const meta = newCommandMeta();
+        const redeemed = redeemVoucher(voucher, payload, { now: meta.at, acquiringTxId: `acq_${meta.commandId.slice(0, 8)}` });
+        if (!redeemed.ok) return redeemed.error;
+        const collect = updateVoucher(state.collect, redeemed.value, "redeemed", meta);
+        set(
+          voucher.tenantId === state.industryProfileId
+            ? syncTenantIntoCore({ ...state, collect }, collect, voucher.tenantId, state.taxSettings)
+            : { collect },
+        );
+        return null;
+      },
+      backerReview: (voucherId, text) => {
+        const result = addReview(get().collect, { voucherId, backerId: DEMO_BACKER_ID, text }, newCommandMeta());
+        if (result.error === null) set({ collect: result.state });
+        return result.error;
+      },
       clearPendingHandoff: () => set({ pendingHandoff: null }),
     }),
     {
@@ -148,6 +197,7 @@ export const useAppStore = create<AppStore>()(
         collect: state.collect,
         taxSettings: state.taxSettings,
         pendingHandoff: state.pendingHandoff,
+        biz: state.biz,
       }),
     },
   ),

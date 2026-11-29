@@ -425,12 +425,12 @@ export const DAILY_CYCLE_SCENARIOS: Record<DailyCycleScenarioStep, DailyCycleSce
     compare: [
       { id: "self_funding", name: "Свои средства + отложенный запуск", meta: "Нет долга и новых обещаний · запуск позже на 3 недели", tag: "Рекомендую", featured: true },
       { id: "vtb_credit", name: "Овердрафт или кредит ВТБ", meta: "Быстро · платно · растёт долговая нагрузка при растущем потоке", tag: "Возможен" },
-      { id: "new_fundraise", name: "Новый сбор через «Народный предзаказ»", meta: "Без долга · но второй параллельный контур обещаний на 2 месяца", tag: "Возможен" },
     ],
     cta: { label: "Посмотреть детали", action: { type: "step", step: "fundraise_compare" } },
+    // Из «Ритма» в сбор — только через «Хочу купить» (SPEC 2.8).
     secondary: {
-      label: "Всё равно запустить сбор",
-      action: { type: "link", href: "/ni/campaigns/new" },
+      label: "Проверить покупку в «Хочу купить»",
+      action: { type: "link", href: "/biz/purchase" },
     },
   },
   fundraise_compare: {

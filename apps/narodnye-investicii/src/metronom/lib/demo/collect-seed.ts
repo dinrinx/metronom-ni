@@ -3,12 +3,15 @@
 import type { IndustryProfileId } from "@m/domain/types";
 import {
   EMPTY_COLLECT_STATE,
+  addReview,
   applyCampaignCommand,
   createCampaign,
+  updateVoucher,
   type CampaignCommand,
   type CollectState,
 } from "@m/domain/collect/campaign";
 import type { Campaign, Reward, Supplier } from "@m/domain/collect/types";
+import { redeemVoucher, showVoucherQr } from "@m/domain/collect/voucher";
 
 type SeedSpec = {
   id: string;
@@ -21,6 +24,9 @@ type SeedSpec = {
   stages: { title: string; amount: number }[];
   backers: number;
   then: CampaignCommand[];
+  /** Сколько ваучеров погашено (в срок) и отзывы получивших награду — для «Истории обещаний». */
+  redeemed?: number;
+  reviews?: string[];
 };
 
 const SEEDS: SeedSpec[] = [
@@ -65,6 +71,8 @@ const SEEDS: SeedSpec[] = [
       { type: "start_payouts" },
       { type: "pay_stage", stageId: "beauty-manicure:stage:1", amount: 90_000, recipientAccountId: "40702810000000000021", authorConfirmed: true },
     ],
+    redeemed: 27,
+    reviews: ["Сделали в срок, всё как обещали", "Аппарат правда классный, ногти идеальные", "Записалась без очереди, спасибо"],
   },
   {
     id: "retail-hoodies",
@@ -111,6 +119,19 @@ function seedOne(state: CollectState, spec: SeedSpec): CollectState {
     run({ type: "contribute", contributionId: `${spec.id}:k${index}`, backerId: `backer_${String(index).padStart(3, "0")}`, amount: spec.reward.unitPrice });
   }
   spec.then.forEach(run);
+
+  const vouchers = Object.values(next.vouchers).filter((voucher) => voucher.campaignId === spec.id);
+  vouchers.slice(0, spec.redeemed ?? 0).forEach((voucher, index) => {
+    const at = `2026-08-${String(10 + (index % 15)).padStart(2, "0")}T12:00:00.000Z`;
+    const shown = showVoucherQr(voucher, { backerId: voucher.backerId, now: at, nonce: `seed-${voucher.id}` });
+    if (!shown.ok) return;
+    const redeemed = redeemVoucher(shown.value.voucher, shown.value.payload, { now: at, acquiringTxId: `acq_seed_${index + 1}` });
+    if (redeemed.ok) next = updateVoucher(next, redeemed.value, "redeemed", meta());
+  });
+  (spec.reviews ?? []).forEach((text, index) => {
+    const voucher = vouchers[index];
+    if (voucher) next = addReview(next, { voucherId: voucher.id, backerId: voucher.backerId, text }, meta()).state;
+  });
   return next;
 }
 

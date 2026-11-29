@@ -17,13 +17,6 @@ export function CampaignListScreen({ profile, campaigns, onOpenLastPayment, onOp
     <div className="flex flex-col px-6 py-6">
       <div className="flex items-center justify-between">
         <h1 className="text-h1 text-ink">Сборы</h1>
-        <Link
-          href="/ni/campaigns/new"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-xl font-semibold text-white"
-          aria-label="Создать сбор"
-        >
-          +
-        </Link>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">

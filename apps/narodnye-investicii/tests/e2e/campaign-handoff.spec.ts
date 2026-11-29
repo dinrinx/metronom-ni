@@ -69,9 +69,10 @@ test("недобор к дедлайну → автоматический воз
   await expect(page.getByTestId("campaign-state")).toHaveText("Деньги возвращены");
 });
 
-test("the site root opens НИ first, Метроном has its own entry", async ({ page }) => {
+test("the site root opens the Метроном cabinet, старые зоны доступны", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/ni(\/|$)/);
+  await expect(page).toHaveURL(/\/biz(\/|$)/);
+  await expect(page.getByText("Ваш бизнес уже работает?")).toBeVisible();
   await page.goto("/metronom");
   await expect(page.getByText("Выбери профиль")).toBeVisible();
 });

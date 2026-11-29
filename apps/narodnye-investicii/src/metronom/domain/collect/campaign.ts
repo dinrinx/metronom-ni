@@ -19,6 +19,7 @@ import { supplierFingerprint } from "@m/domain/collect/fingerprint";
 import { campaignRaised } from "@m/domain/collect/envelopes";
 import { issueVoucher, refundVoucher, type Voucher } from "@m/domain/collect/voucher";
 import { evaluatePolicy, type PolicyDecision } from "@m/domain/policy/engine";
+import type { Review } from "@m/domain/collect/promises";
 
 export type CollectState = {
   campaigns: Record<string, Campaign>;
@@ -28,6 +29,7 @@ export type CollectState = {
   notifications: BackerNotification[];
   payments: SupplierPayment[];
   refunds: Refund[];
+  reviews: Review[];
   processedCommandIds: string[];
 };
 
@@ -39,6 +41,7 @@ export const EMPTY_COLLECT_STATE: CollectState = {
   notifications: [],
   payments: [],
   refunds: [],
+  reviews: [],
   processedCommandIds: [],
 };
 
@@ -60,7 +63,9 @@ export type CampaignCommand =
   | { type: "resume" }
   | { type: "refund_paused" }
   | { type: "start_payouts" }
-  | { type: "pay_stage"; stageId: string; amount: Money; recipientAccountId: string; authorConfirmed: boolean };
+  | { type: "pay_stage"; stageId: string; amount: Money; recipientAccountId: string; authorConfirmed: boolean }
+  /** Возврат одного ваучера по запросу бэкера до погашения (SPEC 2.4), пока деньги ещё не ушли поставщику. */
+  | { type: "refund_voucher"; voucherId: string; backerId: string };
 
 export type CommandResult = { state: CollectState; error: string | null };
 
@@ -305,6 +310,47 @@ function step(tx: Tx, command: CampaignCommand): string | null {
       tx.move("paying_supplier", "start_payouts");
       return null;
 
+    case "refund_voucher": {
+      if (c.state !== "active" && c.state !== "paused") return "Вернуть деньги можно, пока сбор идёт или на паузе.";
+      const voucher = tx.vouchers[command.voucherId];
+      if (!voucher || voucher.campaignId !== c.id) return "Ваучер не найден.";
+      if (voucher.backerId !== command.backerId) return "Ваучер именной: вернуть может только владелец.";
+      const refunded = refundVoucher(voucher);
+      if (!refunded.ok) return refunded.error;
+      if (voucher.state === "refunded") return null;
+      tx.vouchers[voucher.id] = refunded.value;
+      tx.audit.push({
+        id: tx.id("audit"),
+        tenantId: voucher.tenantId,
+        entity: "voucher",
+        entityId: voucher.id,
+        from: voucher.state,
+        to: "refunded",
+        event: "refund_on_request",
+        at: tx.meta.at,
+        commandId: tx.meta.commandId,
+      });
+      const siblingsOpen = Object.values(tx.vouchers).some(
+        (item) => item.contributionId === voucher.contributionId && item.state !== "refunded",
+      );
+      tx.campaign = {
+        ...c,
+        contributions: c.contributions.map((item) =>
+          item.id === voucher.contributionId
+            ? { ...item, amount: item.amount - voucher.unitPrice, refunded: !siblingsOpen }
+            : item,
+        ),
+      };
+      tx.refunds.push({ contributionId: voucher.contributionId, backerId: voucher.backerId, amount: voucher.unitPrice, at: tx.meta.at });
+      tx.notifications.push({
+        backerId: voucher.backerId,
+        campaignId: c.id,
+        text: `Возврат ${voucher.unitPrice} ₽ по ваучеру «${voucher.title}» оформлен.`,
+        at: tx.meta.at,
+      });
+      return null;
+    }
+
     case "pay_stage": {
       const decision = evaluatePolicy(
         {
@@ -331,6 +377,7 @@ function step(tx: Tx, command: CampaignCommand): string | null {
         ...c,
         stages: c.stages.map((stage) => (stage.id === command.stageId ? { ...stage, paid: true } : stage)),
       };
+      tx.notifyBackers(`Поставщику оплачено: этап «${c.stages.find((stage) => stage.id === command.stageId)?.title ?? ""}».`);
       if (tx.campaign.stages.every((stage) => stage.paid)) tx.move("fulfilled", "all_stages_paid");
       return null;
     }
@@ -346,6 +393,7 @@ function commit(state: CollectState, tx: Tx, commandId: string): CollectState {
     notifications: [...state.notifications, ...tx.notifications],
     payments: [...state.payments, ...tx.payments],
     refunds: [...state.refunds, ...tx.refunds],
+    reviews: state.reviews,
     processedCommandIds: [...state.processedCommandIds, commandId],
   };
 }
@@ -436,5 +484,24 @@ export function updateVoucher(state: CollectState, next: Voucher, event: string,
             },
           ],
     processedCommandIds: [...state.processedCommandIds, meta.commandId],
+  };
+}
+
+/** Отзыв оставляет только бэкер, получивший награду (SPEC 2.6). */
+export function addReview(state: CollectState, input: { voucherId: string; backerId: string; text: string }, meta: CommandMeta): CommandResult {
+  if (state.processedCommandIds.includes(meta.commandId)) return { state, error: null };
+  const voucher = state.vouchers[input.voucherId];
+  if (!voucher || voucher.backerId !== input.backerId) return { state, error: "Ваучер не найден." };
+  if (voucher.state !== "redeemed") return { state, error: "Отзыв можно оставить после получения награды." };
+  if (state.reviews.some((review) => review.voucherId === voucher.id)) return { state, error: "Отзыв по этой награде уже есть." };
+  const text = input.text.trim();
+  if (text.length < 3) return { state, error: "Напишите пару слов." };
+  return {
+    state: {
+      ...state,
+      reviews: [...state.reviews, { id: `${meta.commandId}:review`, campaignId: voucher.campaignId, voucherId: voucher.id, backerId: voucher.backerId, text, at: meta.at }],
+      processedCommandIds: [...state.processedCommandIds, meta.commandId],
+    },
+    error: null,
   };
 }
