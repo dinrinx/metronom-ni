@@ -24,7 +24,7 @@ export function LegalContextPopup({ card }: { card: LegalCard }) {
 
   return (
     <BottomSheet onDismiss={dismiss}>
-      <p className="text-caption font-semibold uppercase text-red">{card.category} · важно</p>
+      <p className="text-caption font-semibold uppercase text-primary">{card.category} · важно</p>
       <p className="mt-2 text-card-title text-ink">{card.question}</p>
       <p className="mt-2 text-body text-text-secondary">{card.answer}</p>
       <div className="mt-4 flex gap-2">

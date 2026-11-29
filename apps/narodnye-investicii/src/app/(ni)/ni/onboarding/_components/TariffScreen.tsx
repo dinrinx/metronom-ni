@@ -29,7 +29,7 @@ export function TariffScreen({ recommendedId, selectedId, onSelect, onNext }: Pr
               <div className="flex items-center justify-between">
                 <p className="text-card-title text-ink">{tariff.name}</p>
                 {isRecommended && (
-                  <span className="rounded-full bg-red px-2 py-0.5 text-[11px] font-semibold text-white">
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">
                     Рекомендуем
                   </span>
                 )}

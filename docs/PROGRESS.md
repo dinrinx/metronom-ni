@@ -35,3 +35,9 @@
 - Плашка «Концепт-прототип · Академия финтеха · синтетические данные» — `src/components/ConceptBadge.tsx`, в обоих корневых layout. Логотип ВТБ не добавлен.
 - `grep -rniE "альф|alfa|инвест" src` — пусто; typecheck, build, vitest 20/20, e2e 8/8. Нестабильный ввод логина в e2e (гонка гидрации) починен ретраем в `tests/e2e/helpers.ts`.
 - Не сделано: текст «для клиентов ВТБ» в шапке (3.3); имя папки `apps/narodnye-investicii` и пакета `kontur-doveria` не менял (на них завязан деплой).
+
+## Шаг C: палитра (SPEC 3.2) — готово
+- Единый файл токенов `apps/narodnye-investicii/src/styles/tokens.css` (значения 3.2 + производные `*-soft`, `on-primary`, `shadow`), подключён в оба корневых layout.
+- `(metronom)/globals.css` и `(ni)/globals.css` — только алиасы на токены; Tailwind-утилиты НИ через `@theme inline reference` (без циклических переменных). Полупрозрачные цвета — `color-mix(in srgb, var(--token) N%, transparent)`.
+- Бренд: `text/bg-red` → `*-primary`, кнопка НИ → `bg-primary`; прежний зелёный/жёлтый/красный статусов → success / warning / danger, серый «уточнение» → info. Красный остался только как danger (ошибки, разрыв, высокий риск).
+- Проверка: `grep -rnE "#[0-9a-fA-F]{3,8}\b|rgba?\(" src --include="*.css" --include="*.ts" --include="*.tsx" | grep -v "^src/styles/tokens.css"` — пусто; typecheck, build, vitest 20/20, e2e 8/8, скриншоты обеих зон.

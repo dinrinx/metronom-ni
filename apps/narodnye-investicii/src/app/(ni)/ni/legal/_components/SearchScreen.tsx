@@ -77,7 +77,7 @@ export function SearchScreen({ query, onQueryChange, onOpenCard }: Props) {
                 onClick={() => onOpenCard(c)}
                 className="rounded-lg bg-surface p-4 text-left"
               >
-                <span className="text-caption font-semibold uppercase text-red">{c.category}</span>
+                <span className="text-caption font-semibold uppercase text-primary">{c.category}</span>
                 <p className="mt-1 text-body font-medium text-ink">{c.question}</p>
               </button>
             ))}

@@ -6,7 +6,7 @@ const PRODUCTS = ["Кредит", "Лизинг", "Факторинг", "Стр�
 export function AltCreditUnlockScreen({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-col items-center px-6 py-8 text-center">
-      <p className="text-caption font-semibold uppercase text-red">Новый уровень</p>
+      <p className="text-caption font-semibold uppercase text-primary">Новый уровень</p>
       <h1 className="mt-2 text-h1 text-ink">Альтернативная кредитная история разблокирована</h1>
       <p className="mt-2 text-body text-text-secondary">
         Ты прошёл(ла) кризисный цикл и удержал(а) обязательства — это тоже кредитная история.

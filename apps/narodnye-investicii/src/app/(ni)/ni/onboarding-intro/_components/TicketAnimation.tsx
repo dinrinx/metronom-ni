@@ -7,7 +7,7 @@ export function TicketAnimation() {
     <div className="mb-8 flex h-64 w-full items-center justify-center rounded-2xl bg-surface">
       <div className="ticket-pop" style={{ width: WIDTH, height: HEIGHT }}>
         <div className="ticket-idle relative h-full w-full">
-          <div className="h-full w-full rounded-xl" style={{ backgroundColor: "var(--accent-red)" }} />
+          <div className="h-full w-full rounded-xl" style={{ backgroundColor: "var(--color-primary)" }} />
 
           <span
             className="absolute rounded-full bg-surface"
@@ -27,7 +27,7 @@ export function TicketAnimation() {
               left: "38%",
               marginTop: -20,
               marginLeft: -20,
-              backgroundColor: "rgba(255,255,255,0.9)",
+              backgroundColor: "color-mix(in srgb, var(--color-bg) 90%, transparent)",
             }}
           />
         </div>

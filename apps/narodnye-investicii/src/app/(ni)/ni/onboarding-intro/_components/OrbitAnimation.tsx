@@ -4,12 +4,12 @@ const RING_R = 82;
 const DOT = 14;
 
 const DOTS = [
-  { angle: 0, color: "var(--accent-red)", delay: 0.45 },
-  { angle: 60, color: "var(--border-default)", delay: 0.7 },
-  { angle: 120, color: "var(--border-default)", delay: 0.95 },
-  { angle: 180, color: "var(--border-default)", delay: 1.2 },
-  { angle: 240, color: "var(--border-default)", delay: 1.45 },
-  { angle: 300, color: "var(--border-default)", delay: 1.7 },
+  { angle: 0, color: "var(--color-primary)", delay: 0.45 },
+  { angle: 60, color: "var(--color-border)", delay: 0.7 },
+  { angle: 120, color: "var(--color-border)", delay: 0.95 },
+  { angle: 180, color: "var(--color-border)", delay: 1.2 },
+  { angle: 240, color: "var(--color-border)", delay: 1.45 },
+  { angle: 300, color: "var(--color-border)", delay: 1.7 },
 ];
 
 export function OrbitAnimation() {
@@ -25,7 +25,7 @@ export function OrbitAnimation() {
             marginLeft: -BIG / 2,
             width: BIG,
             height: BIG,
-            backgroundColor: "var(--action-default)",
+            backgroundColor: "var(--color-primary)",
             ["--growth-delay" as string]: "0s",
           }}
         />

@@ -24,7 +24,7 @@ export function BenchmarkCard({ userMargin, benchmark, industryLabel }: { userMa
             <span className="font-semibold text-ink">{benchmark}%</span>
           </div>
           <div className="mt-1 h-2 rounded-full bg-white">
-            <div className="h-2 rounded-full bg-red" style={{ width: `${(benchmark / max) * 100}%` }} />
+            <div className="h-2 rounded-full bg-primary" style={{ width: `${(benchmark / max) * 100}%` }} />
           </div>
         </div>
       </div>

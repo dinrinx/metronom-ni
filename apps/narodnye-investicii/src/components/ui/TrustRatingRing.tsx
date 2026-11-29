@@ -15,12 +15,12 @@ export function TrustRatingRing({ percent, level, nextLevel, size = 168 }: Trust
     <div className="flex flex-col items-center">
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90">
-          <circle cx={size / 2} cy={size / 2} r={radius} stroke="#F4F5F7" strokeWidth={stroke} fill="none" />
+          <circle cx={size / 2} cy={size / 2} r={radius} stroke="var(--color-surface)" strokeWidth={stroke} fill="none" />
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            stroke="var(--brand-primary)"
+            stroke="var(--color-primary)"
             strokeWidth={stroke}
             fill="none"
             strokeLinecap="round"

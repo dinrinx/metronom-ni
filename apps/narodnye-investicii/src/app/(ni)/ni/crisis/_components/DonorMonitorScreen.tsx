@@ -42,7 +42,7 @@ export function DonorMonitorScreen({ profile, answers, raisedPercent, onChooseOu
       {tab === "donor" && (
         <div className="mt-4">
           <Card>
-            <span className="text-caption font-semibold uppercase text-red">Пересматриваю стратегию</span>
+            <span className="text-caption font-semibold uppercase text-primary">Пересматриваю стратегию</span>
             <p className="mt-2 text-card-title text-ink">{answers.amountFor}</p>
             <p className="mt-2 text-body text-text-secondary">{answers.whatHappened}</p>
           </Card>

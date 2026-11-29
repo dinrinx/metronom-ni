@@ -8,9 +8,9 @@ export interface NicheMeta {
 }
 
 export const NICHES: NicheMeta[] = [
-  { id: "beauty", label: "Бьюти", glyph: "✨", badgeBg: "bg-[#F6E3DD]" },
-  { id: "horeca", label: "HoReCa", glyph: "☕", badgeBg: "bg-[#EDE7F6]" },
-  { id: "retail", label: "Розница", glyph: "🛍️", badgeBg: "bg-[#DCEBF7]" },
+  { id: "beauty", label: "Бьюти", glyph: "✨", badgeBg: "bg-[var(--color-danger-soft)]" },
+  { id: "horeca", label: "HoReCa", glyph: "☕", badgeBg: "bg-[var(--color-primary-soft)]" },
+  { id: "retail", label: "Розница", glyph: "🛍️", badgeBg: "bg-[var(--color-primary-soft)]" },
 ];
 
 export interface NicheRecommendation {

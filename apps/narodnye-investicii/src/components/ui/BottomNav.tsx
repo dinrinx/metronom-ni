@@ -24,8 +24,8 @@ export function BottomNav({ active }: { active: NavTab }) {
               href={tab.href}
               className="flex flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2"
             >
-              <span className={`h-2 w-2 rounded-full ${isActive ? "bg-red" : "bg-transparent"}`} />
-              <span className={`text-[11px] leading-none ${isActive ? "font-semibold text-red" : "text-text-secondary"}`}>
+              <span className={`h-2 w-2 rounded-full ${isActive ? "bg-primary" : "bg-transparent"}`} />
+              <span className={`text-[11px] leading-none ${isActive ? "font-semibold text-primary" : "text-text-secondary"}`}>
                 {tab.label}
               </span>
             </Link>

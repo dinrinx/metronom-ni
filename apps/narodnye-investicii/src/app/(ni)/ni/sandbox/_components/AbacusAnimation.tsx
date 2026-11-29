@@ -6,9 +6,9 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  { color: "var(--border-default)", wireDelay: 0, beadDelay: 0.3, beadCount: 5 },
-  { color: "var(--text-secondary)", wireDelay: 0.55, beadDelay: 0.85, beadCount: 4 },
-  { color: "var(--accent-red)", wireDelay: 1.1, beadDelay: 1.4, beadCount: 3 },
+  { color: "var(--color-border)", wireDelay: 0, beadDelay: 0.3, beadCount: 5 },
+  { color: "var(--color-text-secondary)", wireDelay: 0.55, beadDelay: 0.85, beadCount: 4 },
+  { color: "var(--color-primary)", wireDelay: 1.1, beadDelay: 1.4, beadCount: 3 },
 ];
 
 const BEAD = 16;
@@ -21,7 +21,7 @@ export function AbacusAnimation() {
           <div
             className="growth-line absolute left-0 top-1/2 w-full"
             style={{
-              backgroundColor: "var(--border-default)",
+              backgroundColor: "var(--color-border)",
               marginTop: -1,
               ["--growth-delay" as string]: `${row.wireDelay}s`,
             }}

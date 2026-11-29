@@ -49,7 +49,7 @@ export function ResultScreen({ result, onNext }: { result: SandboxResult; onNext
                 key={level}
                 className="h-2 flex-1 rounded-full"
                 style={{
-                  backgroundColor: i > activeIndex ? "#EBE9E6" : i === 0 ? "#BFD9B8" : i === 1 ? "#F2C879" : "#EF3124",
+                  backgroundColor: i > activeIndex ? "var(--color-border)" : i === 0 ? "var(--color-success-soft)" : i === 1 ? "var(--color-warning)" : "var(--color-danger)",
                 }}
               />
             ))}
@@ -59,7 +59,7 @@ export function ResultScreen({ result, onNext }: { result: SandboxResult; onNext
             <span>Средний</span>
             <span>Высокий</span>
           </div>
-          <p className="mt-3 text-body font-semibold" style={{ color: "#B8501E" }}>
+          <p className="mt-3 text-body font-semibold" style={{ color: "var(--color-warning)" }}>
             {RISK_LABEL[result.risk]}
           </p>
         </Card>

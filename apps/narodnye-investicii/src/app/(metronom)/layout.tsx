@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "@/styles/tokens.css";
 import "./globals.css";
 import { golosText } from "@/fonts/golos";
 import { ConceptBadge } from "@/components/ConceptBadge";
@@ -13,7 +14,6 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#ffffff",
 };
 
 export default function RootLayout({

@@ -15,7 +15,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
   return (
     <Card>
       <div className="flex items-center justify-between">
-        <span className="text-caption font-semibold uppercase text-red">{TYPE_LABEL[campaign.type]}</span>
+        <span className="text-caption font-semibold uppercase text-primary">{TYPE_LABEL[campaign.type]}</span>
         <span className="text-caption text-text-secondary">{campaign.status}</span>
       </div>
       <p className="mt-2 text-card-title text-ink">{campaign.title}</p>

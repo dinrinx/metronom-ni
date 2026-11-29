@@ -9,7 +9,7 @@ export function CardDetailScreen({ card, onBack }: { card: LegalCard; onBack: ()
         ‹
       </button>
 
-      <p className="mt-4 text-caption font-semibold uppercase text-red">{card.category}</p>
+      <p className="mt-4 text-caption font-semibold uppercase text-primary">{card.category}</p>
       <h1 className="mt-2 text-h1 text-ink">{card.question}</h1>
       <p className="mt-4 text-body text-ink">{card.answer}</p>
 

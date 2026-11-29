@@ -367,7 +367,7 @@ function HomeEntryScreen({
 
       <section className="metronome-card">
         <div className="metronome-brand">
-          <MetronomeGlyph color="#FFFFFF" />
+          <MetronomeGlyph color="var(--color-bg)" />
           <span>Метроном</span>
           <span className="brand-pill">AI-агент</span>
         </div>
@@ -578,7 +578,7 @@ function ClarificationThinkingCard() {
   return (
     <div className="info-card clarification-thinking-card">
       <span className="clarification-thinking-badge" aria-hidden="true">
-        <MetronomeGlyph color="#1D1D1B" armColor="#1D1D1B" />
+        <MetronomeGlyph color="var(--color-text)" armColor="var(--color-text)" />
       </span>
       <span>
         <strong>Сверяю выбор с планом</strong>
@@ -1096,7 +1096,7 @@ function CreditHistoryProductsScreen({ goTo, showToast }: Pick<ScreenProps, "goT
                 <ChevronRightIcon />
               </span>
               <span className="credit-history-product-reason">
-                <TickSquareIcon color="#8FEE52" />
+                <TickSquareIcon color="var(--color-success)" />
                 <span>{product.reason}</span>
               </span>
             </button>
@@ -1281,8 +1281,8 @@ function ProcessingScreen({ state, dispatchRouteAction }: Pick<ScreenProps, "sta
         <div className={`processing-ring-core ${progress >= 1 ? "processing-ring-core-complete" : ""}`}>
           <span className={`processing-ring-glyph ${progress >= 1 ? "processing-ring-glyph-complete" : ""}`}>
             <MetronomeGlyph
-              armColor={progress >= 1 ? "#1D1D1B" : "var(--brand-primary)"}
-              color={progress >= 1 ? "#8FEE52" : "#1D1D1B"}
+              armColor={progress >= 1 ? "var(--color-text)" : "var(--brand-primary)"}
+              color={progress >= 1 ? "var(--color-success)" : "var(--color-text)"}
             />
           </span>
         </div>
@@ -1490,14 +1490,14 @@ function SafeToSpendScreen({
       amount: envelope.protectedAmount,
       color:
         envelope.id === "env_rent_payroll"
-          ? "#cfdabb"
+          ? "var(--color-success-soft)"
           : envelope.id === "env_backers"
-            ? "#ead7b5"
+            ? "var(--color-warning-soft)"
             : envelope.id === "env_tax"
-              ? "#e5c9b8"
-              : "#dddfe6",
+              ? "var(--color-warning-soft)"
+              : "var(--color-border)",
     }))
-    .concat([{ label: "Свободно", amount: state.safeToSpend, color: "#1d1d1b" }]);
+    .concat([{ label: "Свободно", amount: state.safeToSpend, color: "var(--color-text)" }]);
   const total = segmentRows.reduce((sum, item) => sum + item.amount, 0);
   const hubStatus =
     state.businessStatus === "risk"
@@ -1508,14 +1508,14 @@ function SafeToSpendScreen({
   const liveEnvelopeCards = state.envelopes.slice(0, 5).map((envelope) => {
     const tone =
       envelope.id === "env_rent_payroll"
-        ? { bg: "#dce7a8", accent: "#c4d87e", rail: "#f7f9ef" }
+        ? { bg: "var(--color-success-soft)", accent: "var(--color-success)", rail: "var(--color-success-soft)" }
         : envelope.id === "env_backers"
-          ? { bg: "#f3d48f", accent: "#ebc15d", rail: "#fff8eb" }
+          ? { bg: "var(--color-warning-soft)", accent: "var(--color-warning)", rail: "var(--color-warning-soft)" }
           : envelope.id === "env_tax"
-            ? { bg: "#efc79a", accent: "#e2af73", rail: "#fff4ea" }
+            ? { bg: "var(--color-warning-soft)", accent: "var(--color-warning)", rail: "var(--color-warning-soft)" }
             : envelope.id === "env_supplier"
-              ? { bg: "#ebb3a6", accent: "#df8f82", rail: "#fff0ec" }
-              : { bg: "#2f2b28", accent: "#44403c", rail: "#f4f1ed" };
+              ? { bg: "var(--color-danger-soft)", accent: "var(--color-danger)", rail: "var(--color-danger-soft)" }
+              : { bg: "var(--color-text)", accent: "var(--color-text)", rail: "var(--color-surface)" };
 
     return {
       ...envelope,
@@ -1572,7 +1572,7 @@ function SafeToSpendScreen({
         <div className={`status-row status-row-${hubStatus.dotClass}`}>
           <span className={`status-dot ${hubStatus.dotClass}`} />
           <strong>{hubStatus.label}</strong>
-          <MetronomeGlyph color="#1D1D1B" />
+          <MetronomeGlyph color="var(--color-text)" />
         </div>
 
         <button className="credit-history-entry-card" onClick={() => goTo(ALT_CREDIT_HISTORY_ENTRY.step)} type="button">
@@ -2047,7 +2047,7 @@ function RuleActiveScreen({ state, goTo }: Pick<ScreenProps, "state" | "goTo">) 
       <div className="success-hero">
         <span className="success-badge">
           <svg width="38" height="30" viewBox="0 0 38 30">
-            <path d="M3 15.5 13.5 26 35 4" stroke="#1D1D1B" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3 15.5 13.5 26 35 4" stroke="var(--color-text)" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
         <h1 className="screen-title compact">Правило активно</h1>

@@ -2,10 +2,10 @@ import { Card } from "@/components/ui/Card";
 import type { WalletSplit } from "@/lib/aiInsights";
 
 const LABELS: { key: keyof WalletSplit; name: string; color: string }[] = [
-  { key: "revenue", name: "Выручка", color: "#1D1D1B" },
-  { key: "taxes", name: "Налоги", color: "var(--brand-primary)" },
-  { key: "reserve", name: "Резерв", color: "#8D3AF6" },
-  { key: "purchases", name: "Закупки", color: "#D9D9D6" },
+  { key: "revenue", name: "Выручка", color: "var(--color-text)" },
+  { key: "taxes", name: "Налоги", color: "var(--color-primary)" },
+  { key: "reserve", name: "Резерв", color: "var(--color-accent)" },
+  { key: "purchases", name: "Закупки", color: "var(--color-border)" },
 ];
 
 export function WalletSplitCard({ split }: { split: WalletSplit }) {

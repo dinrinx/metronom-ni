@@ -102,7 +102,7 @@ export default function CampaignDetailPage() {
           </Link>
 
           <div className="mt-4 flex items-center justify-between">
-            <span className="text-caption font-semibold uppercase text-red">{TYPE_LABEL[campaign.type]}</span>
+            <span className="text-caption font-semibold uppercase text-primary">{TYPE_LABEL[campaign.type]}</span>
             <span className="text-caption text-text-secondary">{campaign.status}</span>
           </div>
           <h1 className="mt-2 text-h1 text-ink">{campaign.title}</h1>

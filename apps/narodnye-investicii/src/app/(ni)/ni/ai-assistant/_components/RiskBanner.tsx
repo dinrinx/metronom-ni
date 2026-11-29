@@ -16,7 +16,7 @@ export function RiskBanner({ daysAway, advice }: { daysAway: number | null; advi
   }
 
   return (
-    <div className="rounded-lg p-4" style={{ backgroundColor: "#FBEAE8" }}>
+    <div className="rounded-lg p-4" style={{ backgroundColor: "var(--color-danger-soft)" }}>
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl">⚠️</span>
         <div>

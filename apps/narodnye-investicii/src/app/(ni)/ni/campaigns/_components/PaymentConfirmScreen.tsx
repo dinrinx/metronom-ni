@@ -26,7 +26,7 @@ export function PaymentConfirmScreen({
         <Card className="mt-6 w-full text-left">
           <div className="flex items-center justify-between text-body text-ink">
             <span>Скидка донатеру</span>
-            <span className="font-semibold text-red">−{transaction.discountPercent}%</span>
+            <span className="font-semibold text-primary">−{transaction.discountPercent}%</span>
           </div>
           <div className="mt-2 flex items-center justify-between text-body text-ink">
             <span>Проведено через</span>

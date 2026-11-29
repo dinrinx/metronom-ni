@@ -1,0 +1,27 @@
+/*
+ * Единственный файл цветовых токенов (SPEC 3.2). HEX-значения допустимы только здесь.
+ * Значения — ориентир; сверить с брендбуком ВТБ и поправить в этом месте.
+ */
+:root {
+  --color-primary: #0A2896; /* основной синий: кнопки, активные элементы */
+  --color-primary-hover: #081F75;
+  --color-primary-soft: #E8EEFB; /* фоны карточек, выделения */
+  --color-accent: #009FDF; /* голубой акцент: ссылки, прогресс, графики */
+  --color-text: #0B1F35;
+  --color-text-secondary: #5A6B85;
+  --color-bg: #FFFFFF;
+  --color-surface: #F3F6FA;
+  --color-border: #D6DEEA;
+  /* смысловые статусы НЕ брендовые и НЕ синие */
+  --color-success: #1E9E5A; /* «Всё под контролем» */
+  --color-warning: #E8A317; /* «Есть риск» */
+  --color-danger: #D93A3A; /* только ошибки и кассовый разрыв, не бренд */
+  --color-info: #5A6B85; /* «Нужно уточнение» */
+
+  /* производные: мягкие фоны статусов, цвет на тёмном/синем, тени */
+  --color-success-soft: #E5F4EC;
+  --color-warning-soft: #FDF3DC;
+  --color-danger-soft: #FBE6E6;
+  --color-on-primary: #FFFFFF;
+  --color-shadow: #0B1F35;
+}

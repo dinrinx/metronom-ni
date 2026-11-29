@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/styles/tokens.css";
 import "./globals.css";
 import { PhoneFrame } from "@/components/ui/PhoneFrame";
 import { AppStateProvider } from "@/state/AppStateContext";

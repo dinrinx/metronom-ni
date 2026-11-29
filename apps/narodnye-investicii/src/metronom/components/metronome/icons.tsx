@@ -45,11 +45,11 @@ export function InfoIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function TickSquareIcon({ color = "#8FEE52" }: { color?: string }) {
+export function TickSquareIcon({ color = "var(--color-success)" }: { color?: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
       <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill={color} />
-      <path d="m8 12 2.6 2.7L16 9.8" stroke="#1D1D1B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m8 12 2.6 2.7L16 9.8" stroke="var(--color-text)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
